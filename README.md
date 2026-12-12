@@ -9,7 +9,7 @@
 ## Оновлення сайту
 
 - [content/pages.mjs](content/pages.mjs) містить тексти трьома мовами.
-- [content/courses.mjs](content/courses.mjs) містить орієнтовні програми занять, рівень підготовки та практичні завдання трьома мовами.
+- [content/courses](content/courses/) містить описи курсів, характеристики, етапи, FAQ й умови трьома мовами. Ілюстрації з каталогу розміщено в [public/assets/courses](public/assets/courses/).
 - [content/projects.mjs](content/projects.mjs) містить проєкти, описи і технології.
 - [content/settings.mjs](content/settings.mjs) містить налаштування публічних контактів та посилань на кейси. Для Email використовуйте адресу у форматі `mailto:`, для форми прямого надсилання вкажіть HTTPS-адресу приймання POST-запитів у `formAction`.
 - Загальні стилі й поведінка інтерфейсу містяться в [public/assets](public/assets/).

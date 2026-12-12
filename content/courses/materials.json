@@ -1,0 +1,20 @@
+[
+  {
+    "name": "general-original.webp",
+    "width": 540,
+    "height": 360,
+    "alt": "Оригінальне загальне зображення послуг веб-розробки"
+  },
+  {
+    "name": "general-square.webp",
+    "width": 960,
+    "height": 960,
+    "alt": "Загальний затверджений квадратний рекламний креатив VG Web Developer"
+  },
+  {
+    "name": "general-portrait.webp",
+    "width": 768,
+    "height": 960,
+    "alt": "Загальний затверджений рекламний креатив VG Web Developer формату 4:5"
+  }
+]

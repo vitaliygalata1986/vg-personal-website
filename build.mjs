@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
-import { courses } from './content/courses.mjs';
+import { courses, courseMaterials, courseUi } from './content/courses.mjs';
 import { languages, technologies, years } from './content/pages.mjs';
 import { projects } from './content/projects.mjs';
 import { settings } from './content/settings.mjs';
@@ -201,30 +201,92 @@ function services(ctx) {
   </div>`;
 }
 
-function courseCard(course, { lang, tr }) {
-  const { id, name, mark } = course;
-  const { description, level, topics, practice } = course[lang];
-  return `<article class="course" id="${id}" aria-labelledby="course-${id}-title" tabindex="-1">
-    <div class="course__description">
-      <header class="course__header">
-        <span class="course__mark" aria-hidden="true">${escape(mark)}</span>
-        <h3 id="course-${id}-title">${escape(name)}</h3>
-      </header>
-      <p>${escape(description)}</p>
-      <dl class="course__facts">
-        <div><dt>${escape(tr.courseLevel)}</dt><dd>${escape(level)}</dd></div>
-        <div><dt>${escape(tr.coursePractice)}</dt><dd>${escape(practice)}</dd></div>
-      </dl>
+function courseList(items, tag = 'ul') {
+  return `<${tag} class="course-list">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</${tag}>`;
+}
+
+function courseFacts(rows) {
+  return `<dl class="course-facts">${rows.map(([label, value]) =>
+    `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+}
+
+function courseGallery(course, { lang, asset }, ui) {
+  const media = course.uk.images;
+  return `<section class="course-gallery" data-gallery aria-label="${escape(course.name + ' · ' + ui.gallery)}">
+    <div class="course-gallery__slides" aria-live="polite">${media.map((item, index) => {
+    const alt = lang === 'uk' ? item.alt : index === 2 ? course[lang].resultImage : course.name + ' · ' + ui.slides[index];
+    const src = asset('courses/' + item.name);
+    return `<figure>
+      <a href="${src}"><img src="${src}" alt="${escape(alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a>
+      <figcaption>${escape(ui.slides[index])}</figcaption>
+    </figure>`;
+  }).join('')}</div>
+    <div class="course-gallery__controls" hidden>
+      <button type="button" data-gallery-move="-1" aria-label="${escape(ui.previous)}">‹</button>
+      ${media.map((item, index) => `<button type="button" class="course-gallery__thumbnail"
+        data-gallery-index="${index}" aria-pressed="false" aria-label="${escape(ui.slides[index])}">
+        <img src="${asset('courses/' + item.name)}" alt="" width="58" height="58" loading="lazy" decoding="async">
+      </button>`).join('')}
+      <button type="button" data-gallery-move="1" aria-label="${escape(ui.next)}">›</button>
     </div>
-    <div class="course__topics">
-      <h4>${escape(tr.courseTopics)}</h4>
-      <ul>${topics.map((topic) => `<li>${escape(topic)}</li>`).join('')}</ul>
+  </section>`;
+}
+
+function courseDetails(course, ctx, ui) {
+  const { lang, tr } = ctx;
+  const { id } = course;
+  const { desc, benefits, tips, level, scope, practice, outcome, steps, faq } = course[lang];
+  const extraExpenses = [ui.expenses, ui.extras[id] ?? ui.extras.default];
+  const contents = {
+    description: `${desc.map((text) => `<p>${escape(text)}</p>`).join('')}
+      <h5>${escape(ui.benefits)}</h5>${courseList(benefits)}
+      <h5>${escape(ui.tips)}</h5>${courseList(tips)}`,
+    specs: courseFacts([
+      [ui.scope, scope], [tr.courseLevel, level], [ui.practice, practice], [ui.outcome, outcome],
+      ...ui.commonSpecs, extraExpenses,
+    ]),
+    steps: `<p>${escape(tr.courseOutline)}</p>
+      ${courseList(steps, 'ol')}<h5>${escape(ui.outcome)}</h5><p>${escape(outcome)}</p>`,
+    faq: `<div class="course-faq">${faq.map(([question, answer]) =>
+    `<details><summary>${escape(question)}</summary><p>${escape(answer)}</p></details>`).join('')}</div>`,
+    terms: courseFacts([...ui.terms.slice(0, -1), extraExpenses, ui.terms.at(-1)]),
+  };
+  return `<div class="course-details" data-course-details>
+    <div class="course-tabs" role="tablist" aria-label="${escape(ui.details)}" hidden>
+      ${Object.entries(ui.tabs).map(([key, label]) =>
+    `<button type="button" role="tab" id="${id}-tab-${key}" aria-controls="${id}-${key}" aria-selected="false">${escape(label)}</button>`).join('')}
+    </div>
+    ${Object.entries(ui.tabs).map(([key, label]) => `<section class="course-tab-content" id="${id}-${key}">
+      <h4>${escape(label)}</h4>${contents[key]}
+    </section>`).join('')}
+  </div>`;
+}
+
+function courseCard(course, ctx) {
+  const { lang, tr } = ctx;
+  const ui = courseUi[lang];
+  const { id } = course;
+  const { title, summary, outcome } = course[lang];
+  return `<article class="course" id="${id}" aria-labelledby="course-${id}-title" tabindex="-1">
+    ${courseGallery(course, ctx, ui)}
+    <div class="course__info">
+      <header class="course__summary">
+        <h3 id="course-${id}-title">${escape(title)}</h3>
+        <p>${escape(summary)}</p>
+        <dl class="course-goal"><dt>${escape(tr.coursePractice)}</dt><dd>${escape(outcome)}</dd></dl>
+        <div class="course-price">
+          <div><strong>${escape(ui.price)}</strong><p>${escape(ui.trial)}</p></div>
+          ${contactCta(ctx, 'lessons')}
+        </div>
+      </header>
+      ${courseDetails(course, ctx, ui)}
     </div>
   </article>`;
 }
 
 function lessons(ctx) {
-  const { tr, asset } = ctx;
+  const { lang, tr, asset } = ctx;
+  const ui = courseUi[lang];
   const lessonActions = `<div class="actions">
     ${contactCta(ctx, 'lessons')}
     ${button('#learning-tracks', tr.viewCourses, 'secondary', '↓')}
@@ -242,9 +304,16 @@ function lessons(ctx) {
       </nav>
       <div class="course-panels">${courses.map((course) => courseCard(course, ctx)).join('')}</div>
     </section>
-    <section class="section">
-      ${sectionHeading(tr.format)}
-      <ol class="lesson-steps">${tr.formatItems.map((step) => `<li>${escape(step)}</li>`).join('')}</ol>
+    <section class="section" id="course-materials">
+      ${sectionHeading(ui.materials)}
+      <div class="course-materials">${courseMaterials.map((item, index) => {
+    const src = asset('courses/' + item.name);
+    const alt = lang === 'uk' ? item.alt : ui.materialsAlt[index];
+    return `<figure>
+      <a href="${src}"><img src="${src}" alt="${escape(alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a>
+      <figcaption>${escape(ui.materialsAlt[index])}</figcaption>
+    </figure>`;
+  }).join('')}</div>
     </section>
     ${contactCta(ctx, 'lessons')}
   </div>`;
@@ -311,13 +380,14 @@ function render({ lang, route, page, title, description, content }) {
   <link rel="stylesheet" href="${asset('style.css')}">
   ${page === 'learn' ? `<link rel="stylesheet" href="${asset('lessons.css')}">` : ''}
   <script src="${asset('site.js')}" defer></script>
+  ${page === 'learn' ? `<script src="${asset('lessons.js')}" defer></script>` : ''}
 </head>
 <body>
   <a class="skip-link" href="#main">${escape(tr.skip)}</a>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${link('')}" aria-label="VG Web Developer">
-        <img src="${asset('logo.webp')}" alt="" width="60" height="60">
+        <img src="${asset('logo.webp')}" alt="" width="164" height="86">
       </a>
       <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">${escape(tr.menu)}</button>
       <nav class="primary-nav" id="primary-nav" aria-label="${escape(tr.navigation)}">${nav}</nav>

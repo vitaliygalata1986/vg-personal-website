@@ -42,36 +42,6 @@ if (filters) {
   });
 }
 
-const courses = document.querySelector('[data-courses]');
-if (courses) {
-  const courseNav = courses.querySelector('.course-nav');
-  const courseLinks = Array.from(courseNav.querySelectorAll('a'));
-  const coursePanels = Array.from(courses.querySelectorAll('.course'));
-
-  function showCourse(hash) {
-    for (const link of courseLinks) {
-      link.setAttribute('aria-current', String(link.hash === hash));
-    }
-    for (const panel of coursePanels) {
-      panel.hidden = '#' + panel.id !== hash;
-    }
-  }
-
-  function showCourseFromLocation() {
-    showCourse(courseLinks.some((link) => link.hash === location.hash) ? location.hash : courseLinks[0].hash);
-  }
-
-  showCourseFromLocation();
-  window.addEventListener('hashchange', showCourseFromLocation);
-  courseNav.addEventListener('click', (event) => {
-    const link = event.target.closest('a');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    showCourse(link.hash);
-  });
-}
-
 const form = document.querySelector('.contact-panel form');
 if (form) {
   const topic = form.elements.topic;
