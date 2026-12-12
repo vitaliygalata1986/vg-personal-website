@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
-import { courses, languages, technologies, years } from './content/pages.mjs';
+import { courses } from './content/courses.mjs';
+import { languages, technologies, years } from './content/pages.mjs';
 import { projects } from './content/projects.mjs';
 import { settings } from './content/settings.mjs';
 
@@ -200,19 +201,46 @@ function services(ctx) {
   </div>`;
 }
 
+function courseCard(course, { lang, tr }) {
+  const { id, name, mark } = course;
+  const { description, level, topics, practice } = course[lang];
+  return `<article class="course" id="${id}" aria-labelledby="course-${id}-title" tabindex="-1">
+    <div class="course__description">
+      <header class="course__header">
+        <span class="course__mark" aria-hidden="true">${escape(mark)}</span>
+        <h3 id="course-${id}-title">${escape(name)}</h3>
+      </header>
+      <p>${escape(description)}</p>
+      <dl class="course__facts">
+        <div><dt>${escape(tr.courseLevel)}</dt><dd>${escape(level)}</dd></div>
+        <div><dt>${escape(tr.coursePractice)}</dt><dd>${escape(practice)}</dd></div>
+      </dl>
+    </div>
+    <div class="course__topics">
+      <h4>${escape(tr.courseTopics)}</h4>
+      <ul>${topics.map((topic) => `<li>${escape(topic)}</li>`).join('')}</ul>
+    </div>
+  </article>`;
+}
+
 function lessons(ctx) {
   const { tr, asset } = ctx;
+  const lessonActions = `<div class="actions">
+    ${contactCta(ctx, 'lessons')}
+    ${button('#learning-tracks', tr.viewCourses, 'secondary', '↓')}
+  </div>`;
   return `<div class="wrap page-end">
     <div class="lesson-hero">
-      ${pageIntro(tr.learnTitle, tr.learnIntro, contactCta(ctx, 'lessons'))}
+      ${pageIntro(tr.learnTitle, tr.learnIntro, lessonActions)}
       <img src="${asset('workspace.webp')}" alt="${escape(tr.workspaceAlt)}" width="560" height="700">
     </div>
-    <section class="section">
+    <section class="section learning-tracks" id="learning-tracks" data-courses>
       ${sectionHeading(tr.directions)}
-      <div class="course-grid">${courses.map((course, i) => `<article class="course">
-        <span class="course__mark" aria-hidden="true">${['&lt;/&gt;', '#', 'JS', '⚛', 'PHP', 'W', 'S'][i]}</span>
-        <div><h3>${course}</h3><p>${escape(tr.courseSummaries[i])}</p></div>
-      </article>`).join('')}</div>
+      <p class="course-outline">${escape(tr.courseOutline)}</p>
+      <nav class="course-nav" aria-label="${escape(tr.directions)}">
+        ${courses.map(({ id, name }) => `<a href="#${id}">${escape(name)}</a>`).join('')}
+      </nav>
+      <div class="course-panels">${courses.map((course) => courseCard(course, ctx)).join('')}</div>
     </section>
     <section class="section">
       ${sectionHeading(tr.format)}
@@ -275,15 +303,16 @@ function render({ lang, route, page, title, description, content }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#120c1b">
+  <meta name="theme-color" content="${page === 'learn' ? '#f5f2f9' : '#120c1b'}">
   <meta name="description" content="${escape(description)}">
   <title>${escape(title)} | VG Web Developer</title>
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
   <link rel="stylesheet" href="${asset('fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('style.css')}">
+  ${page === 'learn' ? `<link rel="stylesheet" href="${asset('lessons.css')}">` : ''}
   <script src="${asset('site.js')}" defer></script>
 </head>
-<body>
+<body${page === 'learn' ? ' class="page--learn"' : ''}>
   <a class="skip-link" href="#main">${escape(tr.skip)}</a>
   <header class="site-header">
     <div class="wrap header-inner">
