@@ -1,20 +1,3 @@
-.page--learn {
-  color-scheme: light;
-  --background: #f5f2f9;
-  --surface: #fff;
-  --surface-raised: #fff;
-  --text: #211333;
-  --muted: #5d516a;
-  --line: #e2d9eb;
-  --accent: #6809ad;
-}
-.page--learn .site-header, .page--learn .site-footer { background: var(--surface); }
-.page--learn .languages a[aria-current] { background: #eee2f7; color: var(--accent); }
-.page--learn .menu-toggle { color: var(--text); }
-.page--learn .button--primary { color: #fff; }
-.page--learn .button--secondary { background: var(--surface); border-color: #cdb7de; }
-.page--learn .button--secondary:hover { background: #f1e8f8; border-color: var(--accent); }
-
 .lesson-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
@@ -62,7 +45,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 5px 20px #17043108;
+  box-shadow: var(--panel-shadow);
 }
 .course__header { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
 .course__header h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
@@ -73,7 +56,7 @@
   height: 47px;
   place-items: center;
   border-radius: 10px;
-  background: #efe2f9;
+  background: var(--accent-tint);
   color: var(--accent);
   font: 600 .98rem/1 var(--mono);
 }

@@ -59,7 +59,7 @@ function contactLinks() {
 }
 
 function art(project) {
-  return `<div class="project-art project-art--${project.color}" aria-hidden="true">
+  return `<div class="project-art" aria-hidden="true">
     <span class="project-art__type">${escape(project.tech[0])}</span>
     <span class="project-art__name">${escape(project.mark)}</span>
   </div>`;
@@ -303,7 +303,7 @@ function render({ lang, route, page, title, description, content }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="${page === 'learn' ? '#f5f2f9' : '#120c1b'}">
+  <meta name="theme-color" content="#f5f2f9">
   <meta name="description" content="${escape(description)}">
   <title>${escape(title)} | VG Web Developer</title>
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
@@ -312,7 +312,7 @@ function render({ lang, route, page, title, description, content }) {
   ${page === 'learn' ? `<link rel="stylesheet" href="${asset('lessons.css')}">` : ''}
   <script src="${asset('site.js')}" defer></script>
 </head>
-<body${page === 'learn' ? ' class="page--learn"' : ''}>
+<body>
   <a class="skip-link" href="#main">${escape(tr.skip)}</a>
   <header class="site-header">
     <div class="wrap header-inner">
