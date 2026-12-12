@@ -96,46 +96,53 @@ function timeline(tr) {
     `<li><strong>${escape(dates[i])}</strong><span>${escape(entry)}</span></li>`).join('')}</ol>`;
 }
 
-function stack(tr) {
-  return `<section class="section">
-    ${sectionHeading(tr.stack)}
-    <div class="stack-grid">${Object.entries(technologies).map(([group, items]) =>
+function stack(tr, action = '') {
+  return `<section class="section section--tinted">
+    <div class="wrap">
+      ${sectionHeading(tr.stack)}
+      <div class="stack-grid">${Object.entries(technologies).map(([group, items]) =>
     `<div><h3>${escape(group)}</h3>${chips(items)}</div>`).join('')}</div>
+      ${action}
+    </div>
   </section>`;
 }
 
 function home(ctx) {
   const { tr, link, asset } = ctx;
-  return `<div class="wrap">
-    <section class="hero">
-      <div class="hero__copy">
-        <p class="eyebrow hero__role">${escape(tr.role)}</p>
-        <h1>${escape(tr.first)}<br><span>${escape(tr.last)}</span></h1>
-        <p class="hero__intro">${escape(tr.intro)}</p>
-        <div class="actions">
-          ${button(link('projects'), tr.work)}
-          ${button(link('contact') + '?topic=project#form', tr.talk, 'secondary')}
-        </div>
+  return `<section class="wrap hero">
+    <div class="hero__copy">
+      <p class="eyebrow hero__role">${escape(tr.role)}</p>
+      <h1>${escape(tr.first)}<br><span>${escape(tr.last)}</span></h1>
+      <p class="hero__intro">${escape(tr.intro)}</p>
+      <div class="actions">
+        ${button(link('projects'), tr.work)}
+        ${button(link('contact') + '?topic=project#form', tr.talk, 'secondary')}
       </div>
-      <figure class="hero__portrait">
-        <img src="${asset(settings.avatar || 'workspace.webp')}" width="768" height="960"
-          alt="${escape(settings.avatar ? tr.photoAlt : tr.workspaceAlt)}" fetchpriority="high">
-        <figcaption lang="en">Code. Create. Innovate.</figcaption>
-      </figure>
-    </section>
+    </div>
+    <figure class="hero__portrait">
+      <img src="${asset(settings.avatar || 'workspace.webp')}" width="768" height="960"
+        alt="${escape(settings.avatar ? tr.photoAlt : tr.workspaceAlt)}" fetchpriority="high">
+      <figcaption lang="en">Code. Create. Innovate.</figcaption>
+    </figure>
+  </section>
 
-    <dl class="metrics">
+  <div class="section--tinted metrics-band">
+    <dl class="wrap metrics">
       <div><dt>${escape(tr.since)}</dt><dd>2017</dd></div>
       <div><dt>${escape(tr.count)}</dt><dd>${projects.length}</dd></div>
       <div><dt>${escape(tr.learn)}</dt><dd><a href="${link('learn')}">1:1 ${arrow()}</a></dd></div>
     </dl>
+  </div>
 
-    <section class="section">
+  <section class="section section--tinted">
+    <div class="wrap">
       ${sectionHeading(tr.selected, button(link('projects'), tr.more, 'secondary', '→'))}
       <div class="project-grid">${projects.slice(0, 3).map((project) => projectCard(project, ctx)).join('')}</div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section about-grid" id="about">
+  <section class="section" id="about">
+    <div class="wrap about-grid">
       <div class="about-copy">
         <h2>${escape(tr.about)}</h2>
         <p>${escape(tr.biography)}</p><p>${escape(tr.philosophy)}</p>
@@ -144,30 +151,36 @@ function home(ctx) {
         <h2 class="smaller-title">${escape(tr.journey)}</h2>
         ${timeline(tr)}
       </div>
-    </section>
+    </div>
+  </section>
 
-    ${stack(tr)}
+  ${stack(tr)}
 
-    <section class="feature-callout">
+  <section class="section">
+    <div class="wrap feature-callout">
       <img src="${asset('workspace.webp')}" alt="" width="560" height="700" loading="lazy">
       <div>
         <h2>${escape(tr.learnSlogan)}</h2>
         <p>${escape(tr.learnIntro)}</p>
         ${button(link('learn'), tr.learn, 'primary', '→')}
       </div>
-    </section>
-  </div>`;
+    </div>
+  </section>`;
 }
 
 function portfolio(ctx) {
   const { tr } = ctx;
-  return `<div class="wrap">
-    ${pageIntro(tr.projects, tr.projectIntro)}
-    <div class="project-filters" data-filters hidden>
-      ${['all', 'commercial', 'personal'].map((category) =>
+  return `<div class="section--tinted">
+    <div class="wrap">${pageIntro(tr.projects, tr.projectIntro)}</div>
+  </div>
+  <div class="section">
+    <div class="wrap">
+      <div class="project-filters" data-filters hidden>
+        ${['all', 'commercial', 'personal'].map((category) =>
     `<button type="button" data-filter="${category}" aria-pressed="${category === 'all'}">${escape(tr[category])}</button>`).join('')}
+      </div>
+      <div class="project-grid" id="projects">${projects.map((project) => projectCard(project, ctx)).join('')}</div>
     </div>
-    <div class="project-grid page-end" id="projects">${projects.map((project) => projectCard(project, ctx)).join('')}</div>
   </div>`;
 }
 
@@ -175,30 +188,37 @@ function projectPage(project, ctx) {
   const { tr, lang, link } = ctx;
   const words = project[lang];
   const links = settings.projectLinks[project.id] ?? {};
-  return `<div class="wrap case-page page-end">
-    <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
-    ${pageIntro(project.name, words[0], chips(project.tech))}
-    ${art(project)}
-    <section class="case-copy">
-      <h2>${escape(tr.result)}</h2><p>${escape(words[1])}</p>
-      ${Object.keys(links).length ? `<h2>${escape(tr.projectLinks)}</h2>
-        <ul class="contact-links">${Object.entries(links).map(([label, href]) =>
+  return `<div class="section--tinted">
+    <div class="wrap case-page">
+      <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
+      ${pageIntro(project.name, words[0], chips(project.tech))}
+    </div>
+  </div>
+  <div class="section">
+    <div class="wrap case-page">
+      ${art(project)}
+      <section class="case-copy">
+        <h2>${escape(tr.result)}</h2><p>${escape(words[1])}</p>
+        ${Object.keys(links).length ? `<h2>${escape(tr.projectLinks)}</h2>
+          <ul class="contact-links">${Object.entries(links).map(([label, href]) =>
     `<li><a href="${safeLink(href, ['https:'])}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}
-    </section>
+      </section>
+    </div>
   </div>`;
 }
 
 function services(ctx) {
   const { tr, link } = ctx;
-  return `<div class="wrap page-end">
-    ${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}
-    <div class="offer-grid">${tr.offers.map(([name, description], i) => `<section>
+  return `<div class="section--tinted">
+    <div class="wrap">${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}</div>
+  </div>
+  <div class="section">
+    <div class="wrap offer-grid">${tr.offers.map(([name, description], i) => `<section>
       <span class="offer-grid__symbol" aria-hidden="true">${['&lt;/&gt;', '◫', '✦'][i]}</span>
       <h2>${escape(name)}</h2><p>${escape(description)}</p>
     </section>`).join('')}</div>
-    ${stack(tr)}
-    ${button(link('projects'), tr.work, 'secondary')}
-  </div>`;
+  </div>
+  ${stack(tr, button(link('projects'), tr.work, 'secondary'))}`;
 }
 
 function courseList(items, tag = 'ul') {
@@ -291,20 +311,24 @@ function lessons(ctx) {
     ${contactCta(ctx, 'lessons')}
     ${button('#learning-tracks', tr.viewCourses, 'secondary', '↓')}
   </div>`;
-  return `<div class="wrap page-end">
-    <div class="lesson-hero">
+  return `<div class="section--tinted">
+    <div class="wrap lesson-hero">
       ${pageIntro(tr.learnTitle, tr.learnIntro, lessonActions)}
-      <img src="${asset('workspace.webp')}" alt="${escape(tr.workspaceAlt)}" width="560" height="700">
+      <img src="${asset('keyboard.png')}" alt="${escape(tr.workspaceAlt)}" width="1122" height="1402">
     </div>
-    <section class="section learning-tracks" id="learning-tracks" data-courses>
+  </div>
+  <section class="section learning-tracks" id="learning-tracks" data-courses>
+    <div class="wrap">
       ${sectionHeading(tr.directions)}
       <p class="course-outline">${escape(tr.courseOutline)}</p>
       <nav class="course-nav" aria-label="${escape(tr.directions)}">
         ${courses.map(({ id, name }) => `<a href="#${id}">${escape(name)}</a>`).join('')}
       </nav>
       <div class="course-panels">${courses.map((course) => courseCard(course, ctx)).join('')}</div>
-    </section>
-    <section class="section" id="course-materials">
+    </div>
+  </section>
+  <section class="section section--tinted" id="course-materials">
+    <div class="wrap">
       ${sectionHeading(ui.materials)}
       <div class="course-materials">${courseMaterials.map((item, index) => {
     const src = asset('courses/' + item.name);
@@ -314,9 +338,9 @@ function lessons(ctx) {
       <figcaption>${escape(ui.materialsAlt[index])}</figcaption>
     </figure>`;
   }).join('')}</div>
-    </section>
-    ${contactCta(ctx, 'lessons')}
-  </div>`;
+      ${contactCta(ctx, 'lessons')}
+    </div>
+  </section>`;
 }
 
 function contact(ctx) {
@@ -372,7 +396,7 @@ function render({ lang, route, page, title, description, content }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f2f9">
+  <meta name="theme-color" content="#2756ed">
   <meta name="description" content="${escape(description)}">
   <title>${escape(title)} | VG Web Developer</title>
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
@@ -387,7 +411,7 @@ function render({ lang, route, page, title, description, content }) {
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${link('')}" aria-label="VG Web Developer">
-        <img src="${asset('logo.webp')}" alt="" width="146" height="77">
+        <img src="${asset('logo-blue.webp')}" alt="" width="146" height="77">
       </a>
       <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">${escape(tr.menu)}</button>
       <nav class="primary-nav" id="primary-nav" aria-label="${escape(tr.navigation)}">${nav}</nav>
