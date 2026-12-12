@@ -1,0 +1,327 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { posix } from 'node:path';
+import { courses, languages, technologies, years } from './content/pages.mjs';
+import { projects } from './content/projects.mjs';
+import { settings } from './content/settings.mjs';
+
+const output = new URL('./public/', import.meta.url);
+const locales = { uk: 'UA', en: 'EN', ru: 'RU' };
+const topics = ['project', 'collaboration', 'hiring', 'lessons', 'other'];
+const pages = ['home', 'projects', 'services', 'learn', 'contact'];
+const routes = {
+  home: '',
+  projects: 'projects',
+  services: 'services',
+  learn: 'learn',
+  contact: 'contact',
+};
+
+function escape(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[character]);
+}
+
+function fileFor(language, route) {
+  return posix.join(language === 'uk' ? '' : language, route, 'index.html');
+}
+
+function safeLink(value, protocols) {
+  if (!value) return '';
+  const { protocol } = new URL(value);
+  if (!protocols.includes(protocol)) throw new Error('Unsupported link protocol: ' + protocol);
+  return escape(value);
+}
+
+const contacts = Object.entries(settings.contacts).filter(([, value]) => value);
+const formAction = safeLink(settings.formAction, ['https:']);
+const contactUrl = (channel, value) => safeLink(value, channel === 'Email'
+  ? ['mailto:']
+  : channel === 'Viber' ? ['https:', 'viber:'] : ['https:']);
+
+function arrow(mark = '↗') {
+  return `<span aria-hidden="true">${mark}</span>`;
+}
+
+function button(href, label, style = 'primary', mark = '↗') {
+  return `<a class="button button--${style}" href="${href}">${escape(label)} ${arrow(mark)}</a>`;
+}
+
+function chips(items) {
+  return `<ul class="chips">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`;
+}
+
+function contactLinks() {
+  if (!contacts.length) return '';
+  return `<ul class="contact-links">${contacts.map(([channel, value]) =>
+    `<li><a href="${contactUrl(channel, value)}">${escape(channel)} ${arrow()}</a></li>`).join('')}</ul>`;
+}
+
+function art(project) {
+  return `<div class="project-art project-art--${project.color}" aria-hidden="true">
+    <span class="project-art__type">${escape(project.tech[0])}</span>
+    <span class="project-art__name">${escape(project.mark)}</span>
+  </div>`;
+}
+
+function projectCard(project, ctx) {
+  const { lang, link } = ctx;
+  return `<article class="project-card" data-category="${project.category}">
+    ${art(project)}
+    <div class="project-card__body">
+      <h3><a href="${link('projects/' + project.id)}">${escape(project.name)} ${arrow()}</a></h3>
+      <p>${escape(project[lang][0])}</p>
+      ${chips(project.tech)}
+    </div>
+  </article>`;
+}
+
+function sectionHeading(title, action = '') {
+  return `<div class="section-heading"><h2>${escape(title)}</h2>${action}</div>`;
+}
+
+function pageIntro(title, description, extra = '') {
+  return `<header class="page-intro"><h1>${escape(title)}</h1><p>${escape(description)}</p>${extra}</header>`;
+}
+
+function contactCta(ctx, topic = 'project') {
+  const { tr, link } = ctx;
+  return button(link('contact') + '?topic=' + topic + '#form', topic === 'lessons' ? tr.study : tr.talk);
+}
+
+function timeline(tr) {
+  const dates = [...years, tr.now];
+  return `<ol class="timeline">${tr.milestones.map((entry, i) =>
+    `<li><strong>${escape(dates[i])}</strong><span>${escape(entry)}</span></li>`).join('')}</ol>`;
+}
+
+function stack(tr) {
+  return `<section class="section">
+    ${sectionHeading(tr.stack)}
+    <div class="stack-grid">${Object.entries(technologies).map(([group, items]) =>
+    `<div><h3>${escape(group)}</h3>${chips(items)}</div>`).join('')}</div>
+  </section>`;
+}
+
+function home(ctx) {
+  const { tr, link, asset } = ctx;
+  return `<div class="wrap">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow hero__role">${escape(tr.role)}</p>
+        <h1>${escape(tr.first)}<br><span>${escape(tr.last)}</span></h1>
+        <p class="hero__intro">${escape(tr.intro)}</p>
+        <div class="actions">
+          ${button(link('projects'), tr.work)}
+          ${button(link('contact') + '?topic=project#form', tr.talk, 'secondary')}
+        </div>
+      </div>
+      <figure class="hero__portrait">
+        <img src="${asset(settings.avatar || 'workspace.webp')}" width="768" height="960"
+          alt="${escape(settings.avatar ? tr.photoAlt : tr.workspaceAlt)}" fetchpriority="high">
+        <figcaption lang="en">Code. Create. Innovate.</figcaption>
+      </figure>
+    </section>
+
+    <dl class="metrics">
+      <div><dt>${escape(tr.since)}</dt><dd>2017</dd></div>
+      <div><dt>${escape(tr.count)}</dt><dd>${projects.length}</dd></div>
+      <div><dt>${escape(tr.learn)}</dt><dd><a href="${link('learn')}">1:1 ${arrow()}</a></dd></div>
+    </dl>
+
+    <section class="section">
+      ${sectionHeading(tr.selected, button(link('projects'), tr.more, 'secondary', '→'))}
+      <div class="project-grid">${projects.slice(0, 3).map((project) => projectCard(project, ctx)).join('')}</div>
+    </section>
+
+    <section class="section about-grid" id="about">
+      <div class="about-copy">
+        <h2>${escape(tr.about)}</h2>
+        <p>${escape(tr.biography)}</p><p>${escape(tr.philosophy)}</p>
+      </div>
+      <div>
+        <h2 class="smaller-title">${escape(tr.journey)}</h2>
+        ${timeline(tr)}
+      </div>
+    </section>
+
+    ${stack(tr)}
+
+    <section class="feature-callout">
+      <img src="${asset('workspace.webp')}" alt="" width="560" height="700" loading="lazy">
+      <div>
+        <h2>${escape(tr.learnSlogan)}</h2>
+        <p>${escape(tr.learnIntro)}</p>
+        ${button(link('learn'), tr.learn, 'primary', '→')}
+      </div>
+    </section>
+  </div>`;
+}
+
+function portfolio(ctx) {
+  const { tr } = ctx;
+  return `<div class="wrap">
+    ${pageIntro(tr.projects, tr.projectIntro)}
+    <div class="project-filters" data-filters hidden>
+      ${['all', 'commercial', 'personal'].map((category) =>
+    `<button type="button" data-filter="${category}" aria-pressed="${category === 'all'}">${escape(tr[category])}</button>`).join('')}
+    </div>
+    <div class="project-grid page-end" id="projects">${projects.map((project) => projectCard(project, ctx)).join('')}</div>
+  </div>`;
+}
+
+function projectPage(project, ctx) {
+  const { tr, lang, link } = ctx;
+  const words = project[lang];
+  const links = settings.projectLinks[project.id] ?? {};
+  return `<div class="wrap case-page page-end">
+    <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
+    ${pageIntro(project.name, words[0], chips(project.tech))}
+    ${art(project)}
+    <section class="case-copy">
+      <h2>${escape(tr.result)}</h2><p>${escape(words[1])}</p>
+      ${Object.keys(links).length ? `<h2>${escape(tr.projectLinks)}</h2>
+        <ul class="contact-links">${Object.entries(links).map(([label, href]) =>
+    `<li><a href="${safeLink(href, ['https:'])}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}
+    </section>
+  </div>`;
+}
+
+function services(ctx) {
+  const { tr, link } = ctx;
+  return `<div class="wrap page-end">
+    ${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}
+    <div class="offer-grid">${tr.offers.map(([name, description], i) => `<section>
+      <span class="offer-grid__symbol" aria-hidden="true">${['&lt;/&gt;', '◫', '✦'][i]}</span>
+      <h2>${escape(name)}</h2><p>${escape(description)}</p>
+    </section>`).join('')}</div>
+    ${stack(tr)}
+    ${button(link('projects'), tr.work, 'secondary')}
+  </div>`;
+}
+
+function lessons(ctx) {
+  const { tr, asset } = ctx;
+  return `<div class="wrap page-end">
+    <div class="lesson-hero">
+      ${pageIntro(tr.learnTitle, tr.learnIntro, contactCta(ctx, 'lessons'))}
+      <img src="${asset('workspace.webp')}" alt="${escape(tr.workspaceAlt)}" width="560" height="700">
+    </div>
+    <section class="section">
+      ${sectionHeading(tr.directions)}
+      <div class="course-grid">${courses.map((course, i) => `<article class="course">
+        <span class="course__mark" aria-hidden="true">${['&lt;/&gt;', '#', 'JS', '⚛', 'PHP', 'W', 'S'][i]}</span>
+        <div><h3>${course}</h3><p>${escape(tr.courseSummaries[i])}</p></div>
+      </article>`).join('')}</div>
+    </section>
+    <section class="section">
+      ${sectionHeading(tr.format)}
+      <ol class="lesson-steps">${tr.formatItems.map((step) => `<li>${escape(step)}</li>`).join('')}</ol>
+    </section>
+    ${contactCta(ctx, 'lessons')}
+  </div>`;
+}
+
+function contact(ctx) {
+  const { tr } = ctx;
+  const email = contactUrl('Email', settings.contacts.Email);
+  const draft = !formAction;
+  return `<div class="wrap contact-grid page-end">
+    <div>
+      ${pageIntro(tr.contactTitle, tr.contactIntro)}
+      ${contactLinks()}
+      ${!contacts.length ? `<p class="note">${escape(tr.unpublished)}</p>` : ''}
+    </div>
+    <section class="contact-panel" id="form">
+      <h2>${escape(tr.formTitle)}</h2>
+      <form method="post" ${formAction ? `action="${formAction}"` : `data-draft data-email="${email}"
+        data-copied="${escape(tr.copied)}" data-fallback="${escape(tr.copyFallback)}"`}>
+        <fieldset ${draft ? 'disabled' : ''}>
+          <div class="form-row">
+            <label>${escape(tr.nameField)}<input name="name" autocomplete="name" maxlength="120" required></label>
+            <label>${escape(tr.emailField)}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          </div>
+          <label>${escape(tr.topic)}<select name="topic">
+            ${tr.topics.map((label, i) => `<option value="${topics[i]}">${escape(label)}</option>`).join('')}
+          </select></label>
+          <label>${escape(tr.subjectField)}<input name="subject" maxlength="160" required></label>
+          <label>${escape(tr.messageField)}<textarea name="message" rows="5" maxlength="2400" required></textarea></label>
+          <button class="button button--primary" type="submit">
+            ${escape(formAction ? tr.send : email ? tr.email : tr.copy)} ${arrow()}
+          </button>
+        </fieldset>
+        <p class="form-status" role="status"></p>
+        ${draft ? `<label hidden data-draft-output>${escape(tr.draft)}<textarea rows="6" readonly></textarea></label>` : ''}
+      </form>
+    </section>
+  </div>`;
+}
+
+function render({ lang, route, page, title, description, content }) {
+  const tr = languages[lang];
+  const current = fileFor(lang, route);
+  const relative = (target) => posix.relative(posix.dirname(current), target);
+  const link = (target, language = lang) => relative(fileFor(language, target));
+  const asset = (target) => relative('assets/' + target);
+  const ctx = { lang, tr, link, asset };
+  const nav = pages.map((name) => `<a href="${link(routes[name])}"${page === name
+    ? route === routes[name] ? ' aria-current="page"' : ' aria-current="true"'
+    : ''}>${escape(tr[name])}</a>`).join('');
+  const translations = Object.entries(locales).map(([code, label]) =>
+    `<a href="${link(route, code)}" lang="${code}" hreflang="${code}"${code === lang ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120c1b">
+  <meta name="description" content="${escape(description)}">
+  <title>${escape(title)} | VG Web Developer</title>
+  <link rel="icon" href="${asset('icon.png')}" type="image/png">
+  <link rel="stylesheet" href="${asset('fonts/fonts.css')}">
+  <link rel="stylesheet" href="${asset('style.css')}">
+  <script src="${asset('site.js')}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">${escape(tr.skip)}</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="${link('')}" aria-label="VG Web Developer">
+        <img src="${asset('logo.webp')}" alt="" width="44" height="44">
+        <span><strong>VG</strong> <small>Web Developer</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">${escape(tr.menu)}</button>
+      <nav class="primary-nav" id="primary-nav" aria-label="${escape(tr.navigation)}">${nav}</nav>
+      <nav class="languages" aria-label="${escape(tr.locale)}">${translations}</nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">${content(ctx)}</main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div><strong>VG · ${escape(tr.name)}</strong><span lang="en">Code. Create. Innovate.</span></div>
+      ${contactLinks()}
+      <a class="text-link" href="${link('contact')}">${escape(tr.contact)} ${arrow()}</a>
+    </div>
+  </footer>
+</body>
+</html>
+`;
+}
+
+for (const [lang, tr] of Object.entries(languages)) {
+  const definitions = [
+    ['home', tr.name, tr.intro, home],
+    ['projects', tr.projects, tr.projectIntro, portfolio],
+    ['services', tr.services, tr.servicesIntro, services],
+    ['learn', tr.learnTitle, tr.learnIntro, lessons],
+    ['contact', tr.contact, tr.contactIntro, contact],
+    ...projects.map((project) => ['projects', project.name, project[lang][0],
+      (ctx) => projectPage(project, ctx), 'projects/' + project.id]),
+  ];
+  for (const [page, title, description, content, route = routes[page]] of definitions) {
+    const target = fileFor(lang, route);
+    await mkdir(new URL(posix.dirname(target) + '/', output), { recursive: true });
+    await writeFile(new URL(target, output), render({ lang, route, page, title, description, content }));
+  }
+}
