@@ -387,7 +387,7 @@ function render({ lang, route, page, title, description, content }) {
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${link('')}" aria-label="VG Web Developer">
-        <img src="${asset('logo.webp')}" alt="" width="164" height="86">
+        <img src="${asset('logo.webp')}" alt="" width="146" height="77">
       </a>
       <button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false">${escape(tr.menu)}</button>
       <nav class="primary-nav" id="primary-nav" aria-label="${escape(tr.navigation)}">${nav}</nav>
