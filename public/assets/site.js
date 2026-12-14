@@ -28,7 +28,7 @@ document.addEventListener('click', (event) => {
 const filters = document.querySelector('[data-filters]');
 if (filters) {
   filters.hidden = false;
-  const cards = document.querySelectorAll('#projects [data-category]');
+  const groups = document.querySelectorAll('#projects [data-category]');
   filters.addEventListener('click', (event) => {
     const button = event.target.closest('[data-filter]');
     if (!button) return;
@@ -36,8 +36,8 @@ if (filters) {
     for (const item of filters.querySelectorAll('button')) {
       item.setAttribute('aria-pressed', String(item === button));
     }
-    for (const card of cards) {
-      card.hidden = filter !== 'all' && card.dataset.category !== filter;
+    for (const group of groups) {
+      group.hidden = filter !== 'all' && group.dataset.category !== filter;
     }
   });
 }

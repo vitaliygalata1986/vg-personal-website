@@ -58,23 +58,30 @@ function contactLinks() {
     `<li><a href="${contactUrl(channel, value)}">${escape(channel)} ${arrow()}</a></li>`).join('')}</ul>`;
 }
 
-function art(project) {
-  return `<div class="project-art" aria-hidden="true">
-    <span class="project-art__type">${escape(project.tech[0])}</span>
-    <span class="project-art__name">${escape(project.mark)}</span>
-  </div>`;
+function projectLinks(project, tr) {
+  const links = settings.projectLinks[project.id];
+  if (!links) return '';
+  return `<ul class="project-links">${Object.entries(links).map(([key, href]) => {
+    const label = tr.projectLabels[key] ?? key;
+    return `<li><a href="${safeLink(href, ['https:'])}" aria-label="${escape(label + ' · ' + project.name)}">${escape(label)}</a></li>`;
+  }).join('')}</ul>`;
 }
 
 function projectCard(project, ctx) {
-  const { lang, link } = ctx;
-  return `<article class="project-card" data-category="${project.category}">
-    ${art(project)}
+  const { lang, link, asset, tr } = ctx;
+  return `<article class="project-card">
+    <img class="project-preview" src="${asset('screen/' + project.screenshot)}" alt="" loading="lazy" decoding="async">
     <div class="project-card__body">
-      <h3><a href="${link('projects/' + project.id)}">${escape(project.name)} ${arrow()}</a></h3>
+      <h3><a href="${link('projects/' + project.id)}">${escape(project.name)}</a></h3>
       <p>${escape(project[lang][0])}</p>
       ${chips(project.tech)}
+      ${projectLinks(project, tr)}
     </div>
   </article>`;
+}
+
+function projectGrid(items, ctx, featured = false) {
+  return `<div class="project-grid${featured ? ' project-grid--featured' : ''}">${items.map((item) => projectCard(item, ctx)).join('')}</div>`;
 }
 
 function sectionHeading(title, action = '') {
@@ -129,15 +136,15 @@ function home(ctx) {
   <div class="section--tinted metrics-band">
     <dl class="wrap metrics">
       <div><dt>${escape(tr.since)}</dt><dd>2017</dd></div>
-      <div><dt>${escape(tr.count)}</dt><dd>${projects.length}</dd></div>
+      <div><dt>${escape(tr.count)}</dt><dd>${projects.length + settings.otherWork.length}</dd></div>
       <div><dt>${escape(tr.learn)}</dt><dd><a href="${link('learn')}">1:1 ${arrow()}</a></dd></div>
     </dl>
   </div>
 
   <section class="section section--tinted">
-    <div class="wrap">
+    <div class="wrap project-wrap">
       ${sectionHeading(tr.selected, button(link('projects'), tr.more, 'secondary', '→'))}
-      <div class="project-grid">${projects.slice(0, 3).map((project) => projectCard(project, ctx)).join('')}</div>
+      ${projectGrid(projects.slice(0, 3), ctx)}
     </div>
   </section>
 
@@ -170,24 +177,53 @@ function home(ctx) {
 
 function portfolio(ctx) {
   const { tr } = ctx;
+  const commercial = projects.filter((project) => project.category === 'commercial');
+  const personal = projects.filter((project) => project.category === 'personal');
   return `<div class="section--tinted">
-    <div class="wrap">${pageIntro(tr.projects, tr.projectIntro)}</div>
+    <div class="wrap project-wrap">${pageIntro(tr.projects, tr.projectIntro)}</div>
   </div>
-  <div class="section">
-    <div class="wrap">
+  <div class="section section--tinted">
+    <div class="wrap project-wrap">
       <div class="project-filters" data-filters hidden>
         ${['all', 'commercial', 'personal'].map((category) =>
     `<button type="button" data-filter="${category}" aria-pressed="${category === 'all'}">${escape(tr[category])}</button>`).join('')}
       </div>
-      <div class="project-grid" id="projects">${projects.map((project) => projectCard(project, ctx)).join('')}</div>
+      <div id="projects">
+        <section data-category="commercial">
+          <h2>${escape(tr.commercialTitle)}</h2>
+          ${projectGrid(commercial, ctx)}
+          <details class="other-work">
+            <summary>${escape(tr.otherWork)} (${settings.otherWork.length})</summary>
+            <ul>${settings.otherWork.map(([name, href, gallery]) => {
+    const extra = gallery ? ` · <a href="${safeLink(gallery, ['https:'])}" aria-label="${escape(name + ' · ' + tr.gallery)}">${escape(tr.gallery)}</a>` : '';
+    return `<li><a href="${safeLink(href, ['https:', 'http:'])}">${escape(name)}</a>${extra}</li>`;
+  }).join('')}</ul>
+          </details>
+        </section>
+        <section data-category="personal">
+          <h2>${escape(tr.personalTitle)}</h2>
+          ${projectGrid(personal.filter((project) => project.featured), ctx, true)}
+          ${projectGrid(personal.filter((project) => !project.featured), ctx)}
+        </section>
+      </div>
     </div>
   </div>`;
+}
+
+function caseScreenshot({ name, screenshot }, { asset, tr }) {
+  const src = asset('screen/' + screenshot);
+  return `<a class="case-screenshot" href="${src}">
+    <img class="project-preview" src="${src}" alt="${escape(tr.openScreenshot + ' ' + name)}">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6"/>
+    </svg>
+  </a>`;
 }
 
 function projectPage(project, ctx) {
   const { tr, lang, link } = ctx;
   const words = project[lang];
-  const links = settings.projectLinks[project.id] ?? {};
+  const links = projectLinks(project, tr);
   return `<div class="section--tinted">
     <div class="wrap case-page">
       <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
@@ -196,12 +232,11 @@ function projectPage(project, ctx) {
   </div>
   <div class="section">
     <div class="wrap case-page">
-      ${art(project)}
+      ${caseScreenshot(project, ctx)}
       <section class="case-copy">
         <h2>${escape(tr.result)}</h2><p>${escape(words[1])}</p>
-        ${Object.keys(links).length ? `<h2>${escape(tr.projectLinks)}</h2>
-          <ul class="contact-links">${Object.entries(links).map(([label, href]) =>
-    `<li><a href="${safeLink(href, ['https:'])}">${escape(label)} ${arrow()}</a></li>`).join('')}</ul>` : ''}
+        ${(project.pages ?? []).map((page) => `<h3>${escape(page.name)}</h3>${caseScreenshot(page, ctx)}`).join('')}
+        ${links ? `<h2>${escape(tr.projectLinks)}</h2>${links}` : ''}
       </section>
     </div>
   </div>`;
