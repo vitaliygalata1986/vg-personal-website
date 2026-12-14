@@ -43,14 +43,17 @@ export const settings = {
     'rest-api-application': {
       demo: 'https://vitaliygalata1986.github.io/test_task_2025/',
       repository: 'https://github.com/vitaliygalata1986/test_task_2025',
+      'abz.agency API': 'https://openapi_apidocs.abz.dev/frontend-test-assignment-v1',
     },
     'meals-catalog': {
       demo: 'https://vitaliygalata1986.github.io/react-meals/',
       repository: 'https://github.com/vitaliygalata1986/react-meals/',
+      'TheMealDB API': 'https://www.themealdb.com/',
     },
     'fortnite-showcase': {
       demo: 'https://vitaliygalata1986.github.io/vitrina/',
       repository: 'https://github.com/vitaliygalata1986/vitrina',
+      'Fortnite-API': 'https://fortnite-api.com/',
     },
     'movies-catalog': {
       demo: 'https://vitaliygalata1986.github.io/react-movies',
@@ -64,6 +67,8 @@ export const settings = {
       demo: 'https://mern-x6wx.onrender.com/',
       repository: 'https://github.com/vitaliygalata1986/mern',
     },
+    'react-todo-list': { demo: 'https://react-todo-list-594f5.firebaseapp.com' },
+    'react-quiz': { demo: 'https://react-quize-app-6028d.web.app' },
   },
   otherWork: [
     ['Ten23 Health', 'https://ten23.health/'],
