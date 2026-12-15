@@ -429,19 +429,25 @@ function contact(ctx) {
   const { tr } = ctx;
   const email = contactUrl('Email', settings.contacts.Email);
   const draft = !formAction;
+  const live = Boolean(formAction && settings.turnstileSiteKey && settings.formOrigin);
+  const liveMessages = ['formLocal', 'formLoading', 'formVerify', 'formVerifyError', 'formExpired',
+    'formSending', 'formSuccess', 'formError', 'formInvalid'];
+  const liveAttributes = live ? `data-live data-sitekey="${escape(settings.turnstileSiteKey)}"
+        data-origin="${escape(settings.formOrigin)}" ${liveMessages.map(key =>
+          `data-${key.replace(/[A-Z]/g, char => '-' + char.toLowerCase())}="${escape(tr[key])}"`).join(' ')}` : '';
   return `<div class="wrap contact-grid page-end">
     <div>
       ${pageIntro(tr.contactTitle, tr.contactIntro)}
       ${contactLinks()}
-      ${!contacts.length ? `<p class="note">${escape(tr.unpublished)}</p>` : ''}
+      ${!contacts.length ? `<p class="note">${escape(live ? tr.unpublishedLive : tr.unpublished)}</p>` : ''}
     </div>
     <section class="contact-panel" id="form">
-      <h2>${escape(tr.formTitle)}</h2>
-      <form method="post" ${formAction ? `action="${formAction}"` : `data-draft data-email="${email}"
+      <h2>${escape(live ? tr.formTitleLive : tr.formTitle)}</h2>
+      <form method="post" ${formAction ? `action="${formAction}" ${liveAttributes}` : `data-draft data-email="${email}"
         data-copied="${escape(tr.copied)}" data-fallback="${escape(tr.copyFallback)}"`}>
-        <fieldset ${draft ? 'disabled' : ''}>
+        <fieldset ${draft || live ? 'disabled' : ''}>
           <div class="form-row">
-            <label>${escape(tr.nameField)}<input name="name" autocomplete="name" maxlength="120" required></label>
+            <label>${escape(tr.nameField)}<input name="name" autocomplete="name" maxlength="${live ? 100 : 120}" required></label>
             <label>${escape(tr.emailField)}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
           </div>
           <label>${escape(tr.topic)}<select name="topic">
@@ -449,11 +455,16 @@ function contact(ctx) {
           </select></label>
           <label>${escape(tr.subjectField)}<input name="subject" maxlength="160" required></label>
           <label>${escape(tr.messageField)}<textarea name="message" rows="5" maxlength="2400" required></textarea></label>
-          <button class="button button--primary" type="submit">
+          ${live ? `<div hidden aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+          <p class="note contact-privacy">${escape(tr.formPrivacy)}</p>
+          <div data-turnstile></div>
+          <p class="form-status" data-verification-status role="status"></p>` : ''}
+          <button class="button button--primary" type="submit"${live ? ' disabled' : ''}>
             ${escape(formAction ? tr.send : email ? tr.email : tr.copy)} ${arrow()}
           </button>
         </fieldset>
-        <p class="form-status" role="status"></p>
+        <p class="form-status" data-submit-status role="status"></p>
+        ${live ? `<noscript><p class="note">${escape(tr.formJsRequired)}</p></noscript>` : ''}
         ${draft ? `<label hidden data-draft-output>${escape(tr.draft)}<textarea rows="6" readonly></textarea></label>` : ''}
       </form>
     </section>

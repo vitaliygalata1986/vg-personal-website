@@ -510,6 +510,11 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
 .contact-panel textarea { resize: vertical; }
 .contact-panel button { justify-self: start; }
 .contact-panel button:disabled { cursor: default; }
+.contact-panel [data-live] button:disabled { opacity: .65; cursor: not-allowed; }
+.contact-panel [data-turnstile] { min-width: 0; max-width: 100%; }
+.contact-panel [data-verification-status]:empty { display: none; }
+.contact-panel .contact-privacy { margin: 0; }
+.contact-panel [data-verification-status] { margin: 0; }
 .note, .form-status { color: var(--muted); font-size: var(--caption-size); }
 .form-status:not(:empty) { margin-block: 12px; }
 .contact-links {

@@ -123,6 +123,8 @@ if (form) {
   if (form.hasAttribute('data-draft')) {
     form.querySelector('fieldset').disabled = false;
     form.addEventListener('submit', prepareDraft);
+  } else if (form.hasAttribute('data-live')) {
+    setupLiveContact(form);
   }
 }
 
@@ -156,4 +158,136 @@ async function prepareDraft(event) {
     textarea.focus();
     textarea.select();
   }
+}
+
+// Live contact form. The site key is public; all other credentials stay in the Worker.
+function setupLiveContact(form) {
+  const fields = form.querySelector('fieldset');
+  const button = form.querySelector('button[type="submit"]');
+  const container = form.querySelector('[data-turnstile]');
+  const verification = form.querySelector('[data-verification-status]');
+  const status = form.querySelector('[data-submit-status]');
+  const labels = form.dataset;
+  let token = '';
+  let widgetId;
+  let widgetSize;
+  let sending = false;
+  let ready = false;
+  const permitted = location.origin === labels.origin;
+
+  function updateButton() {
+    button.disabled = !permitted || !token || sending;
+  }
+
+  function verificationFailed(text) {
+    token = '';
+    verification.textContent = text;
+    updateButton();
+  }
+
+  function renderWidget() {
+    if (!ready || sending) return;
+    const size = container.clientWidth < 300 ? 'compact' : 'flexible';
+    if (widgetId !== undefined && size === widgetSize) return;
+    if (widgetId !== undefined) window.turnstile.remove(widgetId);
+    widgetId = undefined;
+    widgetSize = size;
+    verificationFailed(labels.formVerify);
+    try {
+      widgetId = window.turnstile.render(container, {
+        sitekey: labels.sitekey,
+        action: 'contact',
+        language: document.documentElement.lang,
+        theme: 'light',
+        size,
+        'response-field': false,
+        'refresh-expired': 'auto',
+        'refresh-timeout': 'auto',
+        callback(value) {
+          token = value;
+          verification.textContent = '';
+          updateButton();
+        },
+        'expired-callback': () => verificationFailed(labels.formExpired),
+        'timeout-callback': () => verificationFailed(labels.formExpired),
+        'error-callback': () => verificationFailed(labels.formVerifyError),
+        'unsupported-callback': () => verificationFailed(labels.formVerifyError)
+      });
+    } catch {
+      verificationFailed(labels.formVerifyError);
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!permitted || sending || !token || !form.reportValidity()) return;
+    const { name, email, topic, subject, message, website } = form.elements;
+    const payload = {
+      name: name.value.trim(), email: email.value.trim(),
+      topic: topic.selectedOptions[0].textContent.trim(),
+      subject: subject.value.trim(), message: message.value.trim(),
+      website: website.value, turnstileToken: token
+    };
+    if (['name', 'email', 'topic', 'subject', 'message'].some(key => !payload[key])) {
+      status.textContent = labels.formInvalid;
+      return;
+    }
+    sending = true;
+    token = '';
+    updateButton();
+    fields.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    status.textContent = labels.formSending;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error('Delivery failed');
+      form.reset();
+      status.textContent = labels.formSuccess;
+    } catch {
+      // Preserve entered data. A timeout does not prove non-delivery.
+      status.textContent = labels.formError;
+    } finally {
+      clearTimeout(timeout);
+      sending = false;
+      fields.disabled = false;
+      form.removeAttribute('aria-busy');
+      verificationFailed(labels.formVerify);
+      if (widgetId !== undefined) {
+        try { window.turnstile.reset(widgetId); }
+        catch { verificationFailed(labels.formVerifyError); }
+      }
+      renderWidget();
+      updateButton();
+    }
+  });
+
+  fields.disabled = false;
+  updateButton();
+  if (!permitted) {
+    verification.textContent = labels.formLocal;
+    return;
+  }
+
+  verification.textContent = labels.formLoading;
+  // Load Turnstile only on the live contact page, not on other pages or local previews.
+  window.vgContactTurnstileReady = () => {
+    ready = true;
+    renderWidget();
+    if ('ResizeObserver' in window) new ResizeObserver(renderWidget).observe(container);
+    else window.addEventListener('resize', renderWidget);
+  };
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=vgContactTurnstileReady';
+  script.async = true;
+  script.onerror = () => verificationFailed(labels.formVerifyError);
+  document.head.append(script);
 }

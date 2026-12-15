@@ -9,7 +9,9 @@ export const settings = {
     Instagram: '',
     Facebook: '',
   },
-  formAction: '',
+  formAction: 'https://vg-contact-api.withered-pine-4983.workers.dev/contact',
+  turnstileSiteKey: '0x4AAAAAAGxtvU1_kinncpZt',
+  formOrigin: 'https://vitaliygalata1986.github.io',
   projectLinks: {
     'ai4ci': { website: 'https://ai4ci.eu' },
     'zenbev': { website: 'https://zenbev.com' },
