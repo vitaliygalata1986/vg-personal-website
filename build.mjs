@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { courses, courseMaterials, courseUi } from './content/courses.mjs';
 import { languages, technologies, years } from './content/pages.mjs';
-import { projects } from './content/projects.mjs';
+import { otherWorkPreviews, projects } from './content/projects.mjs';
 import { settings } from './content/settings.mjs';
 
 const output = new URL('./public/', import.meta.url);
@@ -59,29 +59,60 @@ function contactLinks() {
 }
 
 function projectLinks(project, tr) {
-  const links = settings.projectLinks[project.id];
+  const links = project.links ?? settings.projectLinks[project.id];
   if (!links) return '';
   return `<ul class="project-links">${Object.entries(links).map(([key, href]) => {
     const label = tr.projectLabels[key] ?? key;
-    return `<li><a href="${safeLink(href, ['https:'])}" aria-label="${escape(label + ' · ' + project.name)}">${escape(label)}</a></li>`;
+    const url = safeLink(href, project.links ? ['https:', 'http:'] : ['https:']);
+    return `<li><a href="${url}" aria-label="${escape(label + ' · ' + project.name)}">${escape(label)}</a></li>`;
   }).join('')}</ul>`;
 }
 
 function projectCard(project, ctx) {
   const { lang, link, asset, tr } = ctx;
+  const href = project.id ? link('projects/' + project.id) : safeLink(project.links.website, ['https:', 'http:']);
   return `<article class="project-card">
     <img class="project-preview" src="${asset('screen/' + project.screenshot)}" alt="" loading="lazy" decoding="async">
     <div class="project-card__body">
-      <h3><a href="${link('projects/' + project.id)}">${escape(project.name)}</a></h3>
-      <p>${escape(project[lang][0])}</p>
-      ${chips(project.tech)}
+      <h3><a href="${href}">${escape(project.name)}</a></h3>
+      <p>${escape(project.summary ?? project[lang][0])}</p>
+      ${project.tech ? chips(project.tech) : ''}
       ${projectLinks(project, tr)}
     </div>
   </article>`;
 }
 
-function projectGrid(items, ctx, featured = false) {
-  return `<div class="project-grid${featured ? ' project-grid--featured' : ''}">${items.map((item) => projectCard(item, ctx)).join('')}</div>`;
+function projectGrid(items, ctx) {
+  return `<div class="project-grid">${items.map((item) => projectCard(item, ctx)).join('')}</div>`;
+}
+
+function projectSlider(ctx) {
+  const { tr, link } = ctx;
+  const { previous, next, pause, play } = tr.slider;
+  const slides = [...projects];
+  for (const [name, href, gallery] of settings.otherWork) {
+    const preview = otherWorkPreviews[name];
+    if (!preview) continue;
+    const links = { website: href };
+    if (gallery) links[tr.gallery] = gallery;
+    slides.push({ name, links, screenshot: preview.screenshot, summary: preview[ctx.lang] });
+  }
+  return `<section class="section section--tinted project-slider" aria-labelledby="selected-projects">
+    <div class="wrap project-wrap">
+      <div class="section-heading">
+        <h2 id="selected-projects">${escape(tr.selected)}</h2>
+        <div class="slider-actions">
+          <div class="slider-controls" hidden>
+            <button type="button" data-step="-1" aria-label="${escape(previous)}">${arrow('←')}</button>
+            <button type="button" data-pause="${escape(pause)}" data-play="${escape(play)}" aria-label="${escape(pause)}"></button>
+            <button type="button" data-step="1" aria-label="${escape(next)}">${arrow('→')}</button>
+          </div>
+          ${button(link('projects'), tr.more, 'secondary', '→')}
+        </div>
+      </div>
+      ${projectGrid(slides, ctx)}
+    </div>
+  </section>`;
 }
 
 function sectionHeading(title, action = '') {
@@ -116,37 +147,48 @@ function stack(tr, action = '') {
 
 function home(ctx) {
   const { tr, link, asset } = ctx;
-  return `<section class="wrap hero">
-    <div class="hero__copy">
-      <p class="eyebrow hero__role">${escape(tr.role)}</p>
-      <h1>${escape(tr.first)}<br><span>${escape(tr.last)}</span></h1>
-      <p class="hero__intro">${escape(tr.intro)}</p>
-      <div class="actions">
-        ${button(link('projects'), tr.work)}
-        ${button(link('contact') + '?topic=project#form', tr.talk, 'secondary')}
+  const { hero } = tr;
+  return `<section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="hero__role"><strong>${escape(tr.name)}</strong> <span lang="en">${escape(tr.role)}</span></p>
+        <h1 id="hero-title">${escape(hero.title)}</h1>
+        <p class="hero__intro">${escape(hero.lead)}</p>
+        <div class="actions">
+          ${contactCta(ctx)}
+          <a class="button button--secondary" href="${link('learn')}#learning-tracks">${escape(hero.choose)}</a>
+        </div>
+        <p class="hero__price">
+          <strong>
+            <svg aria-hidden="true" viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <rect x="6" y="10" width="36" height="32" rx="4"/>
+              <path d="M15 5v10M33 5v10M6 21h36"/>
+            </svg>
+            ${escape(hero.price)}
+          </strong>
+          <span>
+            ${escape(hero.priceLabel)}
+            <a href="${link('contact')}?topic=lessons#form" aria-label="${escape(tr.study)}">${escape(hero.book)}</a>
+          </span>
+        </p>
+      </div>
+      <div class="hero__portrait">
+        <img src="${asset(settings.avatar || 'workspace.webp')}" width="768" height="960"
+          alt="${escape(settings.avatar ? tr.photoAlt : tr.workspaceAlt)}" fetchpriority="high">
       </div>
     </div>
-    <figure class="hero__portrait">
-      <img src="${asset(settings.avatar || 'workspace.webp')}" width="768" height="960"
-        alt="${escape(settings.avatar ? tr.photoAlt : tr.workspaceAlt)}" fetchpriority="high">
-      <figcaption lang="en">Code. Create. Innovate.</figcaption>
-    </figure>
   </section>
 
   <div class="section--tinted metrics-band">
     <dl class="wrap metrics">
       <div><dt>${escape(tr.since)}</dt><dd>2017</dd></div>
       <div><dt>${escape(tr.count)}</dt><dd>${projects.length + settings.otherWork.length}</dd></div>
-      <div><dt>${escape(tr.learn)}</dt><dd><a href="${link('learn')}">1:1 ${arrow()}</a></dd></div>
+      <div><dt>${escape(tr.trackCount)}</dt><dd>${courses.length}</dd></div>
+      <div><dt>${escape(tr.onlineLessons)}</dt><dd><a href="${link('learn')}">1:1 ${arrow()}</a></dd></div>
     </dl>
   </div>
 
-  <section class="section section--tinted">
-    <div class="wrap project-wrap">
-      ${sectionHeading(tr.selected, button(link('projects'), tr.more, 'secondary', '→'))}
-      ${projectGrid(projects.slice(0, 3), ctx)}
-    </div>
-  </section>
+  ${projectSlider(ctx)}
 
   <section class="section" id="about">
     <div class="wrap about-grid">
@@ -165,10 +207,13 @@ function home(ctx) {
 
   <section class="section">
     <div class="wrap feature-callout">
-      <img src="${asset('workspace.webp')}" alt="" width="560" height="700" loading="lazy">
+      <img src="${asset('workspace.webp')}" alt="" width="560" height="700" loading="lazy"
+        srcset="${asset('workspace.webp')} 560w, ${asset('workspace-large.webp')} 1122w"
+        sizes="(max-width: 690px) calc(100vw - 30px), (max-width: 1100px) 40vw, (min-width: 1920px) 651px, 35vw">
       <div>
         <h2>${escape(tr.learnSlogan)}</h2>
         <p>${escape(tr.learnIntro)}</p>
+        <p>${escape(tr.learnPractice)}</p>
         ${button(link('learn'), tr.learn, 'primary', '→')}
       </div>
     </div>
@@ -176,19 +221,25 @@ function home(ctx) {
 }
 
 function portfolio(ctx) {
-  const { tr } = ctx;
+  const { tr, asset } = ctx;
   const commercial = projects.filter((project) => project.category === 'commercial');
   const personal = projects.filter((project) => project.category === 'personal');
-  return `<div class="section--tinted">
-    <div class="wrap project-wrap">${pageIntro(tr.projects, tr.projectIntro)}</div>
+  return `<div class="wrap feature-callout projects-intro">
+    ${pageIntro(tr.projects, tr.projectIntro.replace('. ', '.\n').replace(/\.(?= На сторінці| Project pages| На странице)/, '.\n'), `
+      ${button('#project-list', tr.work, 'primary', '↓')}`)}
+    <img src="${asset('projects.png')}" alt="" width="1122" height="1402" fetchpriority="high">
   </div>
   <div class="section section--tinted">
-    <div class="wrap project-wrap">
+    <div class="wrap project-wrap" id="project-list">
       <div class="project-filters" data-filters hidden>
-        ${['all', 'commercial', 'personal'].map((category) =>
+        ${['all', 'personal', 'commercial'].map((category) =>
     `<button type="button" data-filter="${category}" aria-pressed="${category === 'all'}">${escape(tr[category])}</button>`).join('')}
       </div>
       <div id="projects">
+        <section data-category="personal">
+          <h2>${escape(tr.personalTitle)}</h2>
+          ${projectGrid(personal, ctx)}
+        </section>
         <section data-category="commercial">
           <h2>${escape(tr.commercialTitle)}</h2>
           ${projectGrid(commercial, ctx)}
@@ -199,11 +250,6 @@ function portfolio(ctx) {
     return `<li><a href="${safeLink(href, ['https:', 'http:'])}">${escape(name)}</a>${extra}</li>`;
   }).join('')}</ul>
           </details>
-        </section>
-        <section data-category="personal">
-          <h2>${escape(tr.personalTitle)}</h2>
-          ${projectGrid(personal.filter((project) => project.featured), ctx, true)}
-          ${projectGrid(personal.filter((project) => !project.featured), ctx)}
         </section>
       </div>
     </div>
@@ -243,9 +289,11 @@ function projectPage(project, ctx) {
 }
 
 function services(ctx) {
-  const { tr, link } = ctx;
-  return `<div class="section--tinted">
-    <div class="wrap">${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}</div>
+  const { tr, link, asset } = ctx;
+  return `<div class="wrap feature-callout page-feature service-intro">
+      ${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}
+      <img src="${asset('study_2.png')}" alt="" width="1672" height="941" fetchpriority="high">
+    </div>
   </div>
   <div class="section">
     <div class="wrap offer-grid">${tr.offers.map(([name, description], i) => `<section>
@@ -346,10 +394,9 @@ function lessons(ctx) {
     ${contactCta(ctx, 'lessons')}
     ${button('#learning-tracks', tr.viewCourses, 'secondary', '↓')}
   </div>`;
-  return `<div class="section--tinted">
-    <div class="wrap lesson-hero">
+  return `<div class="wrap feature-callout page-feature lesson-hero">
       ${pageIntro(tr.learnTitle, tr.learnIntro, lessonActions)}
-      <img src="${asset('keyboard.png')}" alt="${escape(tr.workspaceAlt)}" width="1122" height="1402">
+      <img src="${asset('study.png')}" alt="${escape(tr.workspaceAlt)}" width="1122" height="1402">
     </div>
   </div>
   <section class="section learning-tracks" id="learning-tracks" data-courses>

@@ -4,6 +4,112 @@ const themeWork = {
   ru: 'Сверстал страницы и разработал собственную тему WordPress.',
 };
 
+// Additional portfolio links with a verified screenshot, keyed by the name in settings.otherWork.
+export const otherWorkPreviews = {
+  'Ten23 Health': {
+    screenshot: 'ten23-health.webp',
+    uk: 'Сайт компанії, що розробляє та виробляє лікарські препарати.',
+    en: 'A website for a pharmaceutical development and manufacturing company.',
+    ru: 'Сайт компании, которая разрабатывает и производит лекарственные препараты.',
+  },
+  'site383.tangram-studio.com': {
+    screenshot: 'site383.webp',
+    uk: 'Версія сайту eReleases для просування малого бізнесу через пресрелізи.',
+    en: 'A version of the eReleases site focused on press release distribution for small businesses.',
+    ru: 'Версия сайта eReleases для продвижения малого бизнеса с помощью пресс-релизов.',
+  },
+  'Speaking Rise': {
+    screenshot: 'speaking-rise.webp',
+    uk: 'Сайт школи іноземних мов із каталогом курсів.',
+    en: 'A language school website with a course catalog.',
+    ru: 'Сайт школы иностранных языков с каталогом курсов.',
+  },
+  Dozvil: {
+    screenshot: 'dozvil.webp',
+    uk: 'Сайт сервісу оформлення документів на нерухомість.',
+    en: 'A website for a real estate documentation service.',
+    ru: 'Сайт сервиса оформления документов на недвижимость.',
+  },
+  Avtorent: {
+    screenshot: 'avtorent.webp',
+    uk: 'Посадкова сторінка сервісу оренди автомобілів.',
+    en: 'A landing page for a car rental service.',
+    ru: 'Посадочная страница сервиса аренды автомобилей.',
+  },
+  'Bino Landing': {
+    screenshot: 'bino-landing.webp',
+    uk: 'Верстка односторінкового сайту Bino.',
+    en: 'A single-page website for Bino.',
+    ru: 'Вёрстка одностраничного сайта Bino.',
+  },
+  Armata: {
+    screenshot: 'armata.webp',
+    uk: 'Лендинг фінансової компанії з формою заявки на консультацію.',
+    en: 'A financial services landing page with a consultation request form.',
+    ru: 'Лендинг финансовой компании с формой заявки на консультацию.',
+  },
+  Colorfalt: {
+    screenshot: 'colorfalt.webp',
+    uk: 'Промосторінка з формою зворотного зв’язку.',
+    en: 'A promotional page with a contact form.',
+    ru: 'Промостраница с формой обратной связи.',
+  },
+  Ford: {
+    screenshot: 'ford.webp',
+    uk: 'Промосторінка автомобіля Ford Focus.',
+    en: 'A promotional page for the Ford Focus.',
+    ru: 'Промостраница автомобиля Ford Focus.',
+  },
+  Kipr: {
+    screenshot: 'kipr.webp',
+    uk: 'Посадкова сторінка про нерухомість на Кіпрі.',
+    en: 'A landing page for real estate in Cyprus.',
+    ru: 'Посадочная страница о недвижимости на Кипре.',
+  },
+  Kia: {
+    screenshot: 'kia.webp',
+    uk: 'Промосторінка автомобіля Kia Stinger.',
+    en: 'A promotional page for the Kia Stinger.',
+    ru: 'Промостраница автомобиля Kia Stinger.',
+  },
+  Mitsubishi: {
+    screenshot: 'mitsubishi.webp',
+    uk: 'Лендинг із презентацією пікапа Mitsubishi L200.',
+    en: 'A landing page showcasing the Mitsubishi L200 pickup.',
+    ru: 'Лендинг с презентацией пикапа Mitsubishi L200.',
+  },
+  Rostex: {
+    screenshot: 'rostex.webp',
+    uk: 'Верстка сайту центру сертифікації.',
+    en: 'A website for a certification center.',
+    ru: 'Вёрстка сайта центра сертификации.',
+  },
+  Rosconcert: {
+    screenshot: 'rosconcert.webp',
+    uk: 'Сайт музичного конкурсу з окремою фотогалереєю.',
+    en: 'A music competition website with a photo gallery.',
+    ru: 'Сайт музыкального конкурса с отдельной фотогалереей.',
+  },
+  House: {
+    screenshot: 'house.webp',
+    uk: 'Сайт архітектурного бюро з добіркою проєктів будинків.',
+    en: 'An architecture studio website showcasing residential designs.',
+    ru: 'Сайт архитектурного бюро с подборкой проектов домов.',
+  },
+  Eclipse: {
+    screenshot: 'eclipse.webp',
+    uk: 'Лендинг бюро перекладів із формою замовлення.',
+    en: 'A translation agency landing page with an order form.',
+    ru: 'Лендинг бюро переводов с формой заказа.',
+  },
+  'Seven Oaks': {
+    screenshot: 'seven-oaks.webp',
+    uk: 'Сайт Seven Oaks із календарем подій і блогом.',
+    en: 'A website for Seven Oaks with an events calendar and a blog.',
+    ru: 'Сайт Seven Oaks с календарём событий и блогом.',
+  },
+};
+
 export const projects = [
   {
     id: 'ai4ci', name: 'AI4CI', category: 'commercial', screenshot: 'ai4ci.eu.webp',
@@ -127,7 +233,6 @@ export const projects = [
   },
   {
     id: 'vv-work', name: 'VV Work', category: 'personal', screenshot: 'vv-work.webp',
-    featured: true,
     tech: ['React', 'TypeScript (strict)', 'Vite', 'Tailwind CSS', 'React Router', 'Vitest', 'React Testing Library', 'Mock API'],
     uk: ['Демонстраційна платформа пошуку роботи й працівників у Європі. Пошук і фільтри вакансій, сторінки компаній та форма відгуку з валідацією й симуляцією надсилання. Розроблено з використанням AI-інструментів.', 'Розробив демонстраційний вебзастосунок на React із TypeScript та Tailwind CSS.'],
     en: ['A demo job and recruitment platform for the European market. Includes job search and filters, company pages and a validated application form with simulated submission. Built with AI-assisted development.', 'I built the demo application with React, TypeScript, and Tailwind CSS.'],
@@ -135,7 +240,6 @@ export const projects = [
   },
   {
     id: 'book-library', name: 'Book Library', category: 'personal', screenshot: 'book.webp',
-    featured: true,
     tech: ['React', 'Redux Toolkit', 'Node.js', 'Express.js', 'Axios'],
     uk: ['Застосунок для додавання, фільтрування та видалення книжок із можливістю позначати улюблені. Локальний API на Express повертає випадкову книжку.', 'Створив застосунок на React і Redux Toolkit із серверною частиною на Node.js.'],
     en: ['A book library app for adding, filtering, removing and favoriting books. A local Express API returns a random book.', 'I built the frontend with React and Redux Toolkit and the backend with Node.js.'],
