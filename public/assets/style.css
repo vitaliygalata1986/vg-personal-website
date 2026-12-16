@@ -614,7 +614,7 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
   .hero h1 { margin-top: 12px; font-size: clamp(1.75rem, 9.5vw, 2.25rem); }
   .hero .actions { margin-top: 20px; }
   .hero__price { gap: 8px; }
-  .hero__portrait { width: min(100%, 340px); padding-inline: 10px; }
+  .hero__portrait { justify-self: center; width: min(100%, 340px); padding-inline: 10px; }
   .hero__portrait::before { display: block; right: 0; }
   .hero__portrait::after { display: block; left: 0; }
   .page-intro h1 { font-size: clamp(1.75rem, 10vw, 2.25rem); }
