@@ -77,9 +77,8 @@ function setupProjectSlider(slider) {
   const controls = slider.querySelector('.slider-controls');
   const toggle = controls.querySelector('[data-pause]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const interval = 5000;
+  const interval = 4000;
   let paused = motion.matches;
-  let hovered = false;
   let visible = false;
   let timer;
 
@@ -97,7 +96,7 @@ function setupProjectSlider(slider) {
 
   function schedule() {
     clearInterval(timer);
-    if (paused || hovered || !visible || document.hidden) return;
+    if (paused || !visible || document.hidden) return;
     if (track.contains(document.activeElement) || slider.querySelector(':focus-visible')) return;
     timer = setInterval(() => move(1), interval);
   }
@@ -117,14 +116,6 @@ function setupProjectSlider(slider) {
   }
   toggle.addEventListener('click', () => setPaused(!paused));
   motion.addEventListener('change', () => setPaused(motion.matches));
-  slider.addEventListener('pointerenter', () => {
-    hovered = true;
-    schedule();
-  });
-  slider.addEventListener('pointerleave', () => {
-    hovered = false;
-    schedule();
-  });
   slider.addEventListener('focusin', schedule);
   slider.addEventListener('focusout', schedule);
   document.addEventListener('visibilitychange', schedule);
