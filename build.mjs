@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
-import { courses, courseMaterials, courseUi } from './content/courses.mjs';
+import { courses, courseUi, lessonPrice } from './content/courses.mjs';
 import { languages, technologies, years } from './content/pages.mjs';
 import { otherWorkPreviews, projects } from './content/projects.mjs';
 import { settings } from './content/settings.mjs';
@@ -35,6 +35,12 @@ function safeLink(value, protocols) {
 }
 
 const contacts = Object.entries(settings.contacts).filter(([, value]) => value);
+const messengerNumber = settings.messengerPhone.replaceAll(' ', '');
+const messengers = messengerNumber ? [
+  ['Telegram', `https://t.me/${messengerNumber}`, 'telegram.svg'],
+  ['Viber', `viber://chat?number=${encodeURIComponent(messengerNumber)}`, 'viber.svg'],
+] : [];
+const callNumber = settings.kyivstarPhone.replaceAll(' ', '');
 const formAction = safeLink(settings.formAction, ['https:']);
 const contactUrl = (channel, value) => safeLink(value, channel === 'Email'
   ? ['mailto:']
@@ -52,10 +58,27 @@ function chips(items) {
   return `<ul class="chips">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`;
 }
 
-function contactLinks() {
-  if (!contacts.length) return '';
-  return `<ul class="contact-links">${contacts.map(([channel, value]) =>
-    `<li><a href="${contactUrl(channel, value)}">${escape(channel)} ${arrow()}</a></li>`).join('')}</ul>`;
+function contactLinks({ tr, asset }, detailed = false) {
+  const links = entries => entries.map(([channel, value, icon]) => {
+    const mark = icon ? `<img src="${asset(icon)}" width="22" height="22" alt="">` : '';
+    return `<li><a href="${contactUrl(channel, value)}">${mark}${escape(channel)}${icon ? '' : arrow()}</a></li>`;
+  }).join('');
+  const chat = links(messengers);
+  const phone = callNumber ? `<a href="${safeLink('tel:' + callNumber, ['tel:'])}"><span>${escape(settings.kyivstarPhone)}</span></a>` : '';
+  const extra = links(contacts);
+  if (!chat && !phone && !extra) return '';
+  if (!detailed) {
+    return `<ul class="contact-links">${chat}${phone ? `<li>${phone}</li>` : ''}${extra}</ul>`;
+  }
+  return `<div class="direct-contacts">
+    ${chat ? `<section>
+      <h2>${escape(tr.messageMe)}</h2>
+      <p>${escape(settings.messengerPhone)}</p>
+      <ul class="contact-links">${chat}</ul>
+    </section>` : ''}
+    ${phone ? `<section><h2>${escape(tr.callMe)}</h2><ul class="contact-links"><li>${phone}</li></ul></section>` : ''}
+    ${extra ? `<ul class="contact-links">${extra}</ul>` : ''}
+  </div>`;
 }
 
 function projectLinks(project, tr) {
@@ -69,13 +92,16 @@ function projectLinks(project, tr) {
 }
 
 function projectCard(project, ctx) {
-  const { lang, link, asset, tr } = ctx;
+  const { lang, link, asset, tr, page } = ctx;
   const href = project.id ? link('projects/' + project.id) : safeLink(project.links.website, ['https:', 'http:']);
-  return `<article class="project-card">
+  const summary = project.summary ?? project[lang][0];
+  const search = page === 'projects'
+    ? ` data-search-text="${escape([project.name, summary, ...(project.tech ?? []), tr[project.category]].join(' '))}"` : '';
+  return `<article class="project-card"${search}>
     <img class="project-preview" src="${asset('screen/' + project.screenshot)}" alt="" loading="lazy" decoding="async">
     <div class="project-card__body">
       <h3><a href="${href}">${escape(project.name)}</a></h3>
-      <p>${escape(project.summary ?? project[lang][0])}</p>
+      <p>${escape(summary)}</p>
       ${project.tech ? chips(project.tech) : ''}
       ${projectLinks(project, tr)}
     </div>
@@ -164,7 +190,7 @@ function home(ctx) {
               <rect x="6" y="10" width="36" height="32" rx="4"/>
               <path d="M15 5v10M33 5v10M6 21h36"/>
             </svg>
-            ${escape(hero.price)}
+            ${escape(hero.price(lessonPrice))}
           </strong>
           <span>
             ${escape(hero.priceLabel)}
@@ -220,6 +246,35 @@ function home(ctx) {
   </section>`;
 }
 
+function searchPanel({ tr, page }, categories, example) {
+  const ui = tr.search;
+  const categoryLabel = page === 'learn' ? tr.courseLevel : ui.category;
+  return `<form class="search-panel" role="search" data-search="${page}" hidden>
+    <div class="search-tools">
+      <label class="search-field">
+        ${escape(ui[page])}
+        <input type="search" name="query" placeholder="${escape(example)}" autocomplete="off">
+      </label>
+      <fieldset>
+        <legend>${escape(categoryLabel)}</legend>
+        <div class="project-filters" data-filters>
+          ${['all', ...categories].map(key =>
+    `<button type="button" data-filter="${key}" aria-pressed="${key === 'all'}">${escape(tr[key] ?? ui[key])}</button>`).join('')}
+        </div>
+      </fieldset>
+    </div>
+    <div class="search-meta" hidden>
+      <p role="status" aria-atomic="true" data-results="${escape(ui.results)}"></p>
+      <button type="reset">${arrow('↺')} ${escape(ui.reset)}</button>
+    </div>
+    <div class="search-empty" hidden>
+      <strong>${escape(ui.empty)}</strong>
+      <p data-hint="${escape(ui.hint)}" data-filter-hint="${escape(ui.filterHint)}"></p>
+      <button type="button" class="button button--secondary" data-show-all hidden>${escape(ui.showAll)} <span></span></button>
+    </div>
+  </form>`;
+}
+
 function portfolio(ctx) {
   const { tr, asset } = ctx;
   const commercial = projects.filter((project) => project.category === 'commercial');
@@ -231,10 +286,7 @@ function portfolio(ctx) {
   </div>
   <div class="section section--tinted">
     <div class="wrap project-wrap" id="project-list">
-      <div class="project-filters" data-filters hidden>
-        ${['all', 'personal', 'commercial'].map((category) =>
-    `<button type="button" data-filter="${category}" aria-pressed="${category === 'all'}">${escape(tr[category])}</button>`).join('')}
-      </div>
+      ${searchPanel(ctx, ['personal', 'commercial'], 'WordPress, React, PHP, CSS, JavaScript')}
       <div id="projects">
         <section data-category="personal">
           <h2>${escape(tr.personalTitle)}</h2>
@@ -244,10 +296,11 @@ function portfolio(ctx) {
           <h2>${escape(tr.commercialTitle)}</h2>
           ${projectGrid(commercial, ctx)}
           <details class="other-work">
-            <summary>${escape(tr.otherWork)} (${settings.otherWork.length})</summary>
+            <summary>${escape(tr.otherWork)} (<span>${settings.otherWork.length}</span>)</summary>
             <ul>${settings.otherWork.map(([name, href, gallery]) => {
     const extra = gallery ? ` · <a href="${safeLink(gallery, ['https:'])}" aria-label="${escape(name + ' · ' + tr.gallery)}">${escape(tr.gallery)}</a>` : '';
-    return `<li><a href="${safeLink(href, ['https:', 'http:'])}">${escape(name)}</a>${extra}</li>`;
+    const text = [name, otherWorkPreviews[name]?.[ctx.lang], tr.commercial].join(' ');
+    return `<li data-search-text="${escape(text)}"><a href="${safeLink(href, ['https:', 'http:'])}">${escape(name)}</a>${extra}</li>`;
   }).join('')}</ul>
           </details>
         </section>
@@ -389,7 +442,6 @@ function courseCard(course, ctx) {
 
 function lessons(ctx) {
   const { lang, tr, asset } = ctx;
-  const ui = courseUi[lang];
   const lessonActions = `<div class="actions">
     ${contactCta(ctx, 'lessons')}
     ${button('#learning-tracks', tr.viewCourses, 'secondary', '↓')}
@@ -397,29 +449,20 @@ function lessons(ctx) {
   return `<div class="wrap feature-callout page-feature lesson-hero">
       ${pageIntro(tr.learnTitle, tr.learnIntro, lessonActions)}
       <img src="${asset('study.png')}" alt="${escape(tr.workspaceAlt)}" width="1122" height="1402">
-    </div>
   </div>
   <section class="section learning-tracks" id="learning-tracks" data-courses>
     <div class="wrap">
       ${sectionHeading(tr.directions)}
       <p class="course-outline">${escape(tr.courseOutline)}</p>
+      ${searchPanel(ctx, ['beginner', 'basic'], 'Flexbox, React, PHP')}
       <nav class="course-nav" aria-label="${escape(tr.directions)}">
-        ${courses.map(({ id, name }) => `<a href="#${id}">${escape(name)}</a>`).join('')}
+        ${courses.map(course => {
+    const { title, scope, level, steps, practice } = course[lang];
+    const topics = [title, scope, ...steps, practice, level, tr.search[course.preparation]];
+    return `<a href="#${course.id}" data-category="${course.preparation}" data-search-text="${escape(topics.join(' '))}">${escape(course.name)}</a>`;
+  }).join('')}
       </nav>
       <div class="course-panels">${courses.map((course) => courseCard(course, ctx)).join('')}</div>
-    </div>
-  </section>
-  <section class="section section--tinted" id="course-materials">
-    <div class="wrap">
-      ${sectionHeading(ui.materials)}
-      <div class="course-materials">${courseMaterials.map((item, index) => {
-    const src = asset('courses/' + item.name);
-    const alt = lang === 'uk' ? item.alt : ui.materialsAlt[index];
-    return `<figure>
-      <a href="${src}"><img src="${src}" alt="${escape(alt)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a>
-      <figcaption>${escape(ui.materialsAlt[index])}</figcaption>
-    </figure>`;
-  }).join('')}</div>
       ${contactCta(ctx, 'lessons')}
     </div>
   </section>`;
@@ -427,6 +470,7 @@ function lessons(ctx) {
 
 function contact(ctx) {
   const { tr } = ctx;
+  const directContacts = contactLinks(ctx, true);
   const email = contactUrl('Email', settings.contacts.Email);
   const draft = !formAction;
   const live = Boolean(formAction && settings.turnstileSiteKey && settings.formOrigin);
@@ -438,8 +482,7 @@ function contact(ctx) {
   return `<div class="wrap contact-grid page-end">
     <div>
       ${pageIntro(tr.contactTitle, tr.contactIntro)}
-      ${contactLinks()}
-      ${!contacts.length ? `<p class="note">${escape(live ? tr.unpublishedLive : tr.unpublished)}</p>` : ''}
+      ${directContacts || `<p class="note">${escape(live ? tr.unpublishedLive : tr.unpublished)}</p>`}
     </div>
     <section class="contact-panel" id="form">
       <h2>${escape(live ? tr.formTitleLive : tr.formTitle)}</h2>
@@ -477,7 +520,8 @@ function render({ lang, route, page, title, description, content }) {
   const relative = (target) => posix.relative(posix.dirname(current), target);
   const link = (target, language = lang) => relative(fileFor(language, target));
   const asset = (target) => relative('assets/' + target);
-  const ctx = { lang, tr, link, asset };
+  const ctx = { lang, tr, link, asset, page };
+  const searchable = ['projects', 'learn'].includes(route);
   const nav = pages.map((name) => `<a href="${link(routes[name])}"${page === name
     ? route === routes[name] ? ' aria-current="page"' : ' aria-current="true"'
     : ''}>${escape(tr[name])}</a>`).join('');
@@ -494,9 +538,12 @@ function render({ lang, route, page, title, description, content }) {
   <title>${escape(title)} | VG Web Developer</title>
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
   <link rel="stylesheet" href="${asset('fonts/fonts.css')}">
+  <link rel="stylesheet" href="${asset('vendor/animate/animate.css')}">
   <link rel="stylesheet" href="${asset('style.css')}">
+  ${searchable ? `<link rel="stylesheet" href="${asset('search.css')}">` : ''}
   ${page === 'learn' ? `<link rel="stylesheet" href="${asset('lessons.css')}">` : ''}
   <script src="${asset('site.js')}" defer></script>
+  ${searchable ? `<script src="${asset('search.js')}" defer></script>` : ''}
   ${page === 'learn' ? `<script src="${asset('lessons.js')}" defer></script>` : ''}
 </head>
 <body>
@@ -515,7 +562,7 @@ function render({ lang, route, page, title, description, content }) {
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div><strong>VG · ${escape(tr.name)}</strong><span lang="en">Code. Create. Innovate.</span></div>
-      ${contactLinks()}
+      ${contactLinks(ctx)}
       <a class="text-link" href="${link('contact')}">${escape(tr.contact)} ${arrow()}</a>
     </div>
   </footer>

@@ -2,22 +2,21 @@
 import uk from './courses/uk.json' with { type: 'json' };
 import en from './courses/en.mjs';
 import ru from './courses/ru.mjs';
-export { default as courseMaterials } from './courses/materials.json' with { type: 'json' };
-export { courseUi } from './courses/ui.mjs';
+export { courseUi, lessonPrice } from './courses/ui.mjs';
 
-const names = {
-  html: 'HTML',
-  css: 'CSS',
-  javascript: 'JavaScript',
-  react: 'React',
-  php: 'PHP',
-  wordpress: 'WordPress',
-  shopify: 'Shopify',
-};
-
-export const courses = Object.entries(names).map(([id, name]) => ({
+// The level describes recommended preparation, not the difficulty of the final project.
+export const courses = [
+  ['html', 'HTML', 'beginner'],
+  ['css', 'CSS', 'basic'],
+  ['javascript', 'JavaScript', 'basic'],
+  ['react', 'React', 'basic'],
+  ['php', 'PHP', 'basic'],
+  ['wordpress', 'WordPress', 'beginner'],
+  ['shopify', 'Shopify', 'beginner'],
+].map(([id, name, preparation]) => ({
   id,
   name,
+  preparation,
   uk: uk[id],
   en: en[id],
   ru: ru[id],

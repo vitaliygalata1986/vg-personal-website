@@ -526,8 +526,26 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
   margin: 0;
   list-style: none;
 }
-.contact-links a { display: inline-flex; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; font-size: 1rem; }
-.contact-links a:hover { border-color: var(--accent); }
+.contact-links a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+  gap: 2px 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent-hover);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.contact-links a:hover { border-color: var(--accent); background: var(--accent-tint); }
+.contact-links a[href^="tel:"] span { white-space: nowrap; }
+.direct-contacts { display: grid; gap: 22px; }
+.direct-contacts section { padding-top: 18px; border-top: 1px solid var(--line); }
+.direct-contacts h2 { margin-bottom: 10px; font-size: 1.25rem; }
+.direct-contacts p { margin-bottom: 10px; font-size: 1.125rem; }
 
 .site-footer { border-top: 1px solid var(--line); background: var(--surface-soft); }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; min-height: 91px; padding-block: 16px; }
@@ -633,6 +651,18 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
 @media (max-width: 330px) {
   .header-inner, html[data-enhanced] .header-inner { grid-template-columns: minmax(0, 1fr) auto; }
   html[data-enhanced] .languages { grid-column: 1; grid-row: 2; justify-self: start; margin-top: 7px; }
+}
+
+.animate__animated {
+  --animate-duration: 1300ms;
+  --reveal-distance: 18px;
+  animation-delay: var(--reveal-delay, 0ms);
+  animation-timing-function: cubic-bezier(.2, .65, .3, 1);
+}
+.animate__animated:focus-within { animation: none; }
+
+@media print, (prefers-reduced-motion: reduce) {
+  .animate__animated { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

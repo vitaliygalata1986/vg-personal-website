@@ -1,9 +1,9 @@
 // Add public addresses and project links after they are approved for this site.
 export const settings = {
+  messengerPhone: '+380 93 764 74 59',
+  kyivstarPhone: '+380 98 079 89 14',
   contacts: {
     Email: '',
-    Telegram: '',
-    Viber: '',
     LinkedIn: '',
     GitHub: '',
     Instagram: '',

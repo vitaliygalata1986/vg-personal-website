@@ -15,8 +15,10 @@ function showCourse(hash) {
 }
 
 function showCourseFromLocation() {
-  const selectedLink = courseLinks.find((link) => link.hash === location.hash);
-  showCourse((selectedLink ?? courseLinks[0]).hash);
+  const matches = courseLinks.filter(link => !link.hidden);
+  const selectedLink = matches.find(link => link.hash === location.hash) ?? matches[0];
+  courseNav.hidden = !selectedLink;
+  showCourse(selectedLink?.hash);
 }
 
 function setupGallery(gallery) {
@@ -87,8 +89,12 @@ for (const course of coursePanels) {
   setupTabs(course.querySelector('[data-course-details]'));
 }
 
-showCourseFromLocation();
-window.addEventListener('hashchange', showCourseFromLocation);
+setupSearch(showCourseFromLocation);
+window.addEventListener('hashchange', () => {
+  const target = courseLinks.find(link => link.hash === location.hash);
+  if (target?.hidden) document.querySelector('[data-search]').reset();
+  else showCourseFromLocation();
+});
 courseNav.addEventListener('click', (event) => {
   const link = event.target.closest('a');
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

@@ -1,3 +1,5 @@
+export const lessonPrice = 400;
+
 export const courseUi = {
   uk: {
     tabs: { description: 'Опис', specs: 'Характеристики', steps: 'Етапи навчання', faq: 'FAQ', terms: 'Умови та оплата' },
@@ -13,7 +15,7 @@ export const courseUi = {
     slides: ['Переваги навчання', 'Орієнтовні етапи навчання', 'Приклад практичного результату'],
     materials: 'Загальні матеріали VG Web Developer',
     materialsAlt: ['Загальне фото освітнього напряму', 'Квадратний рекламний креатив VG Web Developer', 'Рекламний креатив VG Web Developer формату 4:5'],
-    price: '350 грн за 60 хвилин',
+    price: `${lessonPrice} грн за 60 хвилин`,
     trial: 'Стандартне та пробне заняття коштують однаково.',
     expenses: 'Додаткові витрати',
     extras: {
@@ -27,7 +29,7 @@ export const courseUi = {
       ['Навчальна програма', 'Адаптується до ваших знань, потреб і цілей.'],
       ['Формат', 'Індивідуально, онлайн у Zoom або Google Meet.'],
       ['Тривалість заняття', '60 хвилин.'],
-      ['Вартість стандартного або пробного заняття', '350 грн.'],
+      ['Вартість стандартного або пробного заняття', `${lessonPrice} грн.`],
       ['Загальна тривалість і кількість занять', 'Узгоджуються індивідуально.'],
       ['Графік', 'Гнучкий, за домовленістю.'],
       ['Мови викладання', 'Українська та російська.'],
@@ -38,7 +40,7 @@ export const courseUi = {
     terms: [
       ['Формат і графік', 'Індивідуальні онлайн-заняття через Zoom або Google Meet. Дні, час і кількість занять на тиждень узгоджуються індивідуально.'],
       ['Тривалість навчання', 'Фіксованої кількості занять немає. Загальна тривалість залежить від рівня знань, цілей і темпу.'],
-      ['Вартість та оплата', 'Стандартне та пробне заняття коштують по 350 грн за 60 хвилин. Кожне заняття оплачується окремо переказом на картку ПриватБанку.'],
+      ['Вартість та оплата', `Стандартне та пробне заняття коштують по ${lessonPrice} грн за 60 хвилин. Кожне заняття оплачується окремо переказом на картку ПриватБанку.`],
       ['Навчання з-за кордону', 'Можливість і спосіб оплати з-за кордону узгоджуються індивідуально. Мови викладання — українська та російська.'],
       ['Запис на заняття', 'Напрям, дату й час узгоджуємо індивідуально. У зверненні можна зазначити бажаний канал зв’язку — Telegram, Viber або телефон.'],
     ],
@@ -57,7 +59,7 @@ export const courseUi = {
     slides: ['Learning benefits', 'Suggested learning stages', 'Example project'],
     materials: 'VG Web Developer materials',
     materialsAlt: ['Image introducing the lessons', 'Square VG Web Developer campaign artwork', 'Portrait-format VG Web Developer campaign artwork'],
-    price: '350 UAH per 60 minutes',
+    price: `${lessonPrice} UAH per 60 minutes`,
     trial: 'Standard and trial lessons cost the same.',
     expenses: 'Additional expenses',
     extras: {
@@ -71,7 +73,7 @@ export const courseUi = {
       ['Curriculum', 'Tailored to your knowledge, needs, and goals.'],
       ['Format', 'One-to-one online lessons via Zoom or Google Meet.'],
       ['Lesson duration', '60 minutes.'],
-      ['Standard or trial lesson', '350 UAH.'],
+      ['Standard or trial lesson', `${lessonPrice} UAH.`],
       ['Total duration and number of lessons', 'Agreed individually.'],
       ['Schedule', 'Flexible and arranged together.'],
       ['Teaching languages', 'Ukrainian and Russian.'],
@@ -82,7 +84,7 @@ export const courseUi = {
     terms: [
       ['Format and schedule', 'One-to-one online lessons via Zoom or Google Meet. We agree on days, times, and the number of lessons per week.'],
       ['Program duration', 'There is no fixed number of lessons. The duration depends on your experience, goals, and pace.'],
-      ['Price and payment', 'Standard and trial lessons cost 350 UAH per 60 minutes. Pay for each lesson separately by transfer to a PrivatBank card.'],
+      ['Price and payment', `Standard and trial lessons cost ${lessonPrice} UAH per 60 minutes. Pay for each lesson separately by transfer to a PrivatBank card.`],
       ['Studying from abroad', 'Payment options from abroad are arranged individually. I teach in Ukrainian and Russian.'],
       ['Requesting a lesson', 'We agree on the subject, date, and time individually. You can mention your preferred contact channel in your request: Telegram, Viber, or phone.'],
     ],
@@ -101,7 +103,7 @@ export const courseUi = {
     slides: ['Преимущества обучения', 'Ориентировочные этапы обучения', 'Пример практического результата'],
     materials: 'Общие материалы VG Web Developer',
     materialsAlt: ['Общее фото образовательного направления', 'Квадратный рекламный материал VG Web Developer', 'Рекламный материал VG Web Developer формата 4:5'],
-    price: '350 грн за 60 минут',
+    price: `${lessonPrice} грн за 60 минут`,
     trial: 'Стандартное и пробное занятие стоят одинаково.',
     expenses: 'Дополнительные расходы',
     extras: {
@@ -115,7 +117,7 @@ export const courseUi = {
       ['Программа', 'Адаптируется к вашим знаниям, потребностям и целям.'],
       ['Формат', 'Индивидуально, онлайн в Zoom или Google Meet.'],
       ['Длительность занятия', '60 минут.'],
-      ['Стоимость стандартного или пробного занятия', '350 грн.'],
+      ['Стоимость стандартного или пробного занятия', `${lessonPrice} грн.`],
       ['Общая длительность и количество занятий', 'Согласуются индивидуально.'],
       ['График', 'Гибкий, по договорённости.'],
       ['Языки преподавания', 'Украинский и русский.'],
@@ -126,7 +128,7 @@ export const courseUi = {
     terms: [
       ['Формат и график', 'Индивидуальные онлайн-занятия через Zoom или Google Meet. Дни, время и количество занятий в неделю согласуем индивидуально.'],
       ['Длительность обучения', 'Фиксированного количества занятий нет. Общая длительность зависит от уровня, целей и темпа.'],
-      ['Стоимость и оплата', 'Стандартное и пробное занятие стоят по 350 грн за 60 минут. Каждое оплачивается отдельно переводом на карту ПриватБанка.'],
+      ['Стоимость и оплата', `Стандартное и пробное занятие стоят по ${lessonPrice} грн за 60 минут. Каждое оплачивается отдельно переводом на карту ПриватБанка.`],
       ['Обучение из-за рубежа', 'Возможность и способ оплаты из-за рубежа согласуем индивидуально. Языки преподавания — украинский и русский.'],
       ['Запись на занятия', 'Направление, дату и время согласуем индивидуально. В обращении можно указать удобный канал связи — Telegram, Viber или телефон.'],
     ],

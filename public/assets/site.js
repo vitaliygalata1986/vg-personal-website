@@ -25,8 +25,52 @@ document.addEventListener('click', (event) => {
   if (event.target !== menu && !navigation.contains(event.target)) closeMenu();
 });
 
+function setupScrollAnimations() {
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches || !('IntersectionObserver' in window)) return;
+
+  // Fade the slider as a unit so its horizontal scroll and snap positions stay intact.
+  const fade = '.hero__portrait, .project-slider .project-grid, .case-screenshot, .course-gallery, .contact-panel, .footer-inner';
+  const rise = [
+    '.hero__copy', '.metrics > div', '.section-heading', '.about-grid > div', '.feature-callout',
+    '.stack-grid > div', '.stack-grid + .button', '.offer-grid > section',
+    '.search-panel', '#projects h2', '#projects .project-card', '.other-work',
+    '.case-page .page-intro', '.case-copy > :not(.case-screenshot)',
+    '.course-nav', '.course__summary', '.course-details', '.course-panels + .button',
+    '.contact-grid .page-intro', '.direct-contacts > section',
+  ];
+  const observer = new IntersectionObserver(entries => {
+    const delays = new Map();
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (motion.matches || target.matches(':focus-within, :target')) continue;
+
+      const group = target.parentElement;
+      const delay = delays.get(group) ?? 0;
+      delays.set(group, Math.min(delay + 65, 195));
+      const effect = target.matches(fade) ? 'animate__fadeIn' : 'animate__fadeInUp';
+      target.style.setProperty('--reveal-delay', delay + 'ms');
+      target.classList.add('animate__animated', effect);
+    }
+  });
+
+  // Remove the classes before a hidden project or course can be displayed again.
+  function finish(event) {
+    const block = event.target;
+    if (!block.classList.contains('animate__animated')) return;
+    block.classList.remove('animate__animated', 'animate__fadeIn', 'animate__fadeInUp');
+    block.style.removeProperty('--reveal-delay');
+  }
+  document.addEventListener('animationend', finish);
+  document.addEventListener('animationcancel', finish);
+  document.querySelectorAll([fade, ...rise].join(', ')).forEach(block => observer.observe(block));
+}
+
+setupScrollAnimations();
+
 const projectSlider = document.querySelector('.project-slider');
-if (projectSlider) setupProjectSlider(projectSlider);
+if (projectSlider && 'IntersectionObserver' in window) setupProjectSlider(projectSlider);
 
 function setupProjectSlider(slider) {
   const track = slider.querySelector('.project-grid');
@@ -91,26 +135,6 @@ function setupProjectSlider(slider) {
   observer.observe(track);
   controls.hidden = false;
   setPaused(paused);
-}
-
-const filters = document.querySelector('[data-filters]');
-if (filters) {
-  filters.hidden = false;
-  const groups = document.querySelectorAll('#projects [data-category]');
-  filters.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-filter]');
-    if (!button) return;
-    const { filter } = button.dataset;
-    for (const item of filters.querySelectorAll('button')) {
-      item.setAttribute('aria-pressed', String(item === button));
-    }
-    for (const group of groups) {
-      group.hidden = filter !== 'all' && group.dataset.category !== filter;
-    }
-    document.querySelectorAll('#projects [data-category] > h2').forEach((heading) => {
-      heading.hidden = filter === 'all';
-    });
-  });
 }
 
 const form = document.querySelector('.contact-panel form');
