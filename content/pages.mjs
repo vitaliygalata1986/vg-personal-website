@@ -1,5 +1,10 @@
 export const languages = {
   uk: {
+    seoTitles: {
+      home: 'Віталій Галата — розробка сайтів та навчання',
+      projects: 'Портфоліо веброзробника Віталія Галати',
+      services: 'Розробка сайтів, магазинів та інтеграція AI',
+    },
     menu: 'Меню', navigation: 'Основна навігація', locale: 'Мова сайту', skip: 'До основного вмісту',
     backToTop: 'На початок сторінки',
     name: 'Віталій Галата', home: 'Головна',
@@ -97,6 +102,11 @@ export const languages = {
     workspaceAlt: 'Робоче місце веброзробника з фіолетовим підсвічуванням',
   },
   en: {
+    seoTitles: {
+      home: 'Vitaliy Galata — Web Development and Tutoring',
+      projects: 'Vitaliy Galata’s Web Development Portfolio',
+      services: 'Web Development, Online Stores and AI Integration',
+    },
     menu: 'Menu', navigation: 'Main navigation', locale: 'Site language', skip: 'Skip to content',
     backToTop: 'Back to top',
     name: 'Vitaliy Galata', home: 'Home',
@@ -194,6 +204,11 @@ export const languages = {
     workspaceAlt: 'Web developer’s workspace with purple lighting',
   },
   ru: {
+    seoTitles: {
+      home: 'Виталий Галата — разработка сайтов и обучение',
+      projects: 'Портфолио веб-разработчика Виталия Галаты',
+      services: 'Разработка сайтов, магазинов и интеграция ИИ',
+    },
     menu: 'Меню', navigation: 'Основная навигация', locale: 'Язык сайта', skip: 'К основному содержанию',
     backToTop: 'В начало страницы',
     name: 'Виталий Галата', home: 'Главная',

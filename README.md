@@ -28,4 +28,8 @@
 
 ## GitHub Pages
 
+Для публікації запустіть `node build.mjs --web`. У цій збірці посилання на сторінки закінчуються на `/`. Звичайна збірка `node build.mjs` зберігає `index.html` у посиланнях для перегляду з диска.
+
+Обидві збірки формують `public/sitemap.xml`, канонічні адреси й посилання на переклади для всіх сторінок. Якщо сайт переїде на інший домен або в іншу папку, оновіть `siteUrl` у `build.mjs`, зберігши кінцевий слеш.
+
 У налаштуваннях репозиторію відкрийте **Pages**, а в полі **Source** виберіть **GitHub Actions**. Робочий процес [Publish website](.github/workflows/pages.yml) збирає сторінки та публікує папку **public** після оновлення гілки **master**. Перший запуск також доступний вручну у вкладці **Actions**. [Документація GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

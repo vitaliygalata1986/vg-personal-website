@@ -113,6 +113,7 @@ export const otherWorkPreviews = {
 export const projects = [
   {
     id: 'ai4ci', name: 'AI4CI', category: 'commercial', screenshot: 'ai4ci.eu.webp',
+    seoTitle: { uk: 'плагін LinkedIn для WordPress', en: 'LinkedIn feed plugin for WordPress', ru: 'плагин LinkedIn для WordPress' },
     tech: ['WordPress', 'PHP', 'LinkedIn'],
     uk: ['Сайт європейської магістерської програми зі штучного інтелекту.', 'Працював над сайтом на WordPress і створив кастомний плагін, що показує стрічку LinkedIn на сайті програми.'],
     en: ['Website for a European master’s program in artificial intelligence.', 'I worked on the WordPress site and built a custom plugin to display the program’s LinkedIn feed.'],
@@ -120,6 +121,7 @@ export const projects = [
   },
   {
     id: 'zenbev', name: 'Zenbev', category: 'commercial', screenshot: 'zenbev.webp',
+    seoTitle: { uk: 'магазин WooCommerce дев’ятьма мовами', en: 'WooCommerce store in nine languages', ru: 'магазин WooCommerce на девяти языках' },
     tech: ['WordPress', 'WooCommerce', 'PHP'],
     uk: ['Багатомовний інтернет-магазин із підтримкою дев’яти мов.', 'Працював над магазином на WooCommerce та розробив плагін, який обмежує продаж окремих товарів залежно від країни покупця.'],
     en: ['A multilingual online store supporting nine languages.', 'I worked on the WooCommerce store and built a plugin that restricts sales of certain products based on the buyer’s country.'],
@@ -127,6 +129,7 @@ export const projects = [
   },
   {
     id: 'delicious-cafe', name: 'Delicious Cafe', category: 'commercial', screenshot: 'www.deliciouscafe.com.ua.webp',
+    seoTitle: { uk: 'AI-асистент для WooCommerce', en: 'AI assistant for WooCommerce', ru: 'ИИ-ассистент для WooCommerce' },
     tech: ['OpenAI API', 'WooCommerce'],
     uk: ['Інтернет-магазин тортів і печива. Розробив AI-асистента для пошуку товарів і роботи з кошиком.', 'Інтегрував OpenAI API з каталогом WooCommerce. Покупці можуть описати бажаний десерт своїми словами й додати його до кошика прямо в чаті.'],
     en: ['An online store for cakes and cookies. I built an AI assistant that helps shoppers find products and add them to their cart.', 'I connected the OpenAI API to the WooCommerce catalog. Shoppers can describe the dessert they want in their own words and add it to their cart directly in the chat.'],
@@ -134,6 +137,7 @@ export const projects = [
   },
   {
     id: 'face-painting', name: 'Face Painting', category: 'commercial', screenshot: 'face-painting.webp',
+    seoTitle: { uk: 'сайт студії аквагриму', en: 'WordPress site for a face painting studio', ru: 'сайт студии аквагрима' },
     tech: ['WordPress', 'PHP'],
     uk: ['Сайт студії аквагриму з прикладами робіт та інформацією про послуги.', themeWork.uk],
     en: ['A face painting website with a portfolio and service information.', themeWork.en],
@@ -141,6 +145,7 @@ export const projects = [
   },
   {
     id: 'moonbow-gifts', name: 'Moonbow Gifts', category: 'commercial', screenshot: 'moonbowgifts.webp',
+    seoTitle: { uk: 'тема Shopify для магазину подарунків', en: 'custom Shopify gift store theme', ru: 'тема Shopify для магазина подарков' },
     tech: ['Shopify', 'Liquid'],
     uk: ['Кастомна тема для магазину подарунків на Shopify.', 'Створив тему Shopify з нуля за дизайн-макетом.'],
     en: ['A custom Shopify theme for a gift store.', 'I built the Shopify theme from scratch based on a supplied design.'],
@@ -148,6 +153,7 @@ export const projects = [
   },
   {
     id: 'autofix', name: 'Autofix', category: 'commercial', screenshot: 'autofix.webp',
+    seoTitle: { uk: 'сайт автосервісу на WordPress', en: 'WordPress site for an auto repair shop', ru: 'сайт автосервиса на WordPress' },
     tech: ['WordPress', 'AI-assisted development'],
     uk: ['Сайт автосервісу на WordPress.', 'Створив сайт автосервісу й використовував AI-інструменти у процесі розробки.'],
     en: ['A WordPress website for an auto repair shop.', 'I built the website and used AI tools during development.'],
@@ -155,6 +161,7 @@ export const projects = [
   },
   {
     id: 'mkm', name: 'MKM', category: 'commercial', screenshot: 'mkm.webp',
+    seoTitle: { uk: 'двомовний сайт на WordPress', en: 'bilingual WordPress site with Polylang', ru: 'двуязычный сайт на WordPress' },
     tech: ['WordPress', 'Polylang'],
     uk: ['Двомовний сайт компанії, що надає телекомунікаційні послуги.', 'Зверстав сторінки, створив тему WordPress і налаштував українську та англійську версії через Polylang.'],
     en: ['A bilingual site for a telecommunications company.', 'I implemented the front end, built a WordPress theme and configured Ukrainian and English versions with Polylang.'],
@@ -162,6 +169,7 @@ export const projects = [
   },
   {
     id: 'ereleases', name: 'eReleases', category: 'commercial', screenshot: 'ereleases.webp',
+    seoTitle: { uk: 'тема WordPress із ACF Pro', en: 'WordPress theme with ACF Pro', ru: 'тема WordPress с ACF Pro' },
     pages: [{ name: 'B3-1', screenshot: 'www.ereleases.com.webp' }],
     tech: ['WordPress', 'ACF Pro'],
     uk: ['Сервіс поширення пресрелізів через Cision PR Newswire.', 'Зверстав сторінки й розробив тему WordPress з полями ACF Pro. Створив сторінку B3-1 для малого бізнесу.'],
@@ -170,6 +178,7 @@ export const projects = [
   },
   {
     id: 'bavarian-village', name: 'Bavarian Village on the Lake', category: 'commercial', screenshot: 'bavarianvillageonthelake.webp',
+    seoTitle: { uk: 'сайт із бронюванням', en: 'booking website', ru: 'сайт с бронированием' },
     tech: ['WordPress', 'PHP'],
     uk: ['Сайт для відпочинку на березі озера з фотогалереєю та бронюванням.', themeWork.uk],
     en: ['A lakeside accommodation website with a photo gallery and booking options.', themeWork.en],
@@ -177,6 +186,7 @@ export const projects = [
   },
   {
     id: 'fly-monroe-county', name: 'Fly Monroe County', category: 'commercial', screenshot: 'flymonroecounty.webp',
+    seoTitle: { uk: 'сайт аеропорту на WordPress', en: 'WordPress airport website', ru: 'сайт аэропорта на WordPress' },
     tech: ['WordPress', 'PHP'],
     uk: ['Сайт аеропорту в США.', 'Розробив кастомну тему WordPress для сайту аеропорту.'],
     en: ['A website for a US airport.', 'I developed a custom WordPress theme for the airport’s website.'],
@@ -184,6 +194,7 @@ export const projects = [
   },
   {
     id: 'orthospec', name: 'Orthospec', category: 'commercial', screenshot: 'orthospec.webp',
+    seoTitle: { uk: 'сайт ортодонтичної клініки', en: 'orthodontic clinic website', ru: 'сайт ортодонтической клиники' },
     tech: ['WordPress', 'PHP'],
     uk: ['Сайт ортодонтичної клініки з інформацією для пацієнтів.', themeWork.uk],
     en: ['An orthodontic practice website with information for patients.', themeWork.en],
@@ -191,6 +202,7 @@ export const projects = [
   },
   {
     id: 'saperavi-social', name: 'Saperavi Social', category: 'commercial', screenshot: 'saperavisocial.webp',
+    seoTitle: { uk: 'магазин грузинських вин', en: 'Georgian wine shop on WooCommerce', ru: 'магазин грузинских вин' },
     tech: ['WordPress', 'WooCommerce'],
     uk: ['Інтернет-магазин грузинських вин для лондонського ресторану.', 'Зверстав сторінки й створив власну тему WordPress для магазину на WooCommerce.'],
     en: ['An online Georgian wine shop for a London restaurant.', 'I built the storefront and developed a custom WordPress theme for the WooCommerce shop.'],
@@ -198,6 +210,7 @@ export const projects = [
   },
   {
     id: 'uadcom', name: 'UADCOM', category: 'commercial', screenshot: 'uadcom.webp',
+    seoTitle: { uk: 'каталог продукції на WordPress', en: 'WordPress product catalog', ru: 'каталог продукции на WordPress' },
     tech: ['WordPress', 'PHP'],
     uk: ['Корпоративний сайт із каталогом продукції та розділом про компанію.', themeWork.uk],
     en: ['A corporate website with a product catalog and company profile.', themeWork.en],
@@ -205,6 +218,7 @@ export const projects = [
   },
   {
     id: 'sugarscape', name: 'Sugarscape', category: 'commercial', screenshot: 'sugarscape.webp',
+    seoTitle: { uk: 'онлайн-меню десертів', en: 'online dessert menu', ru: 'онлайн-меню десертов' },
     tech: ['WordPress', 'PHP'],
     uk: ['Сайт із меню десертів і фотографіями страв.', themeWork.uk],
     en: ['A dessert menu website with product photography.', themeWork.en],
@@ -212,6 +226,7 @@ export const projects = [
   },
   {
     id: 'memorial-dnepr', name: 'Memorial Dnepr', category: 'commercial', screenshot: 'memorial-dnepr.webp',
+    seoTitle: { uk: 'магазин пам’ятників', en: 'WooCommerce memorial store', ru: 'магазин памятников' },
     tech: ['WordPress', 'WooCommerce'],
     uk: ['Інтернет-магазин пам’ятників і меморіальних виробів.', 'Інтегрував придбану тему WooCommerce і доопрацював її під вимоги клієнта.'],
     en: ['An online store for monuments and memorials.', 'I integrated a purchased WooCommerce theme and customized it for the client.'],
@@ -219,6 +234,7 @@ export const projects = [
   },
   {
     id: 'soccer-legends', name: 'Soccer Legends', category: 'commercial', screenshot: 'soccer.webp',
+    seoTitle: { uk: 'магазин футбольної атрибутики', en: 'football merchandise store', ru: 'магазин футбольной атрибутики' },
     tech: ['WordPress', 'PHP'],
     uk: ['Інтернет-магазин футбольної атрибутики.', 'Зверстав сторінки й розробив тему WordPress для інтернет-магазину.'],
     en: ['An online store for football merchandise.', 'I implemented the storefront and built a custom WordPress theme.'],
@@ -226,6 +242,7 @@ export const projects = [
   },
   {
     id: 'martspec', name: 'Martspec', category: 'commercial', screenshot: 'martspec.webp',
+    seoTitle: { uk: 'інтерфейс React одинадцятьма мовами', en: 'React UI in eleven languages', ru: 'интерфейс React на 11 языках' },
     tech: ['React', 'App Store', 'i18n'],
     uk: ['React-інтерфейс із підтримкою одинадцяти мов.', 'Розробляв адаптивні компоненти, інтегрував відгуки з App Store і працював над багатомовним інтерфейсом.'],
     en: ['A React interface supporting eleven languages.', 'I built responsive components, integrated App Store reviews, and worked on the multilingual interface.'],
@@ -233,6 +250,7 @@ export const projects = [
   },
   {
     id: 'vv-work', name: 'VV Work', category: 'personal', screenshot: 'vv-work.webp',
+    seoTitle: { uk: 'демоплатформа пошуку роботи на React', en: 'React job search demo', ru: 'демо поиска работы на React' },
     tech: ['React', 'TypeScript (strict)', 'Vite', 'Tailwind CSS', 'React Router', 'Vitest', 'React Testing Library', 'Mock API'],
     uk: ['Демонстраційна платформа пошуку роботи й працівників у Європі. Пошук і фільтри вакансій, сторінки компаній та форма відгуку з валідацією й симуляцією надсилання. Розроблено з використанням AI-інструментів.', 'Розробив демонстраційний вебзастосунок на React із TypeScript та Tailwind CSS.'],
     en: ['A demo job and recruitment platform for the European market. Includes job search and filters, company pages and a validated application form with simulated submission. Built with AI-assisted development.', 'I built the demo application with React, TypeScript, and Tailwind CSS.'],
@@ -240,6 +258,7 @@ export const projects = [
   },
   {
     id: 'book-library', name: 'Book Library', category: 'personal', screenshot: 'book.webp',
+    seoTitle: { uk: 'книжкова полиця на React і Node.js', en: 'bookshelf app with React and Node.js', ru: 'книжная полка на React и Node.js' },
     tech: ['React', 'Redux Toolkit', 'Node.js', 'Express.js', 'Axios'],
     uk: ['Застосунок для додавання, фільтрування та видалення книжок із можливістю позначати улюблені. Локальний API на Express повертає випадкову книжку.', 'Створив застосунок на React і Redux Toolkit із серверною частиною на Node.js.'],
     en: ['A book library app for adding, filtering, removing and favoriting books. A local Express API returns a random book.', 'I built the frontend with React and Redux Toolkit and the backend with Node.js.'],
@@ -247,6 +266,7 @@ export const projects = [
   },
   {
     id: 'ecommerce-store', name: 'E-commerce Store', category: 'personal', screenshot: 'pizza.webp',
+    seoTitle: { uk: 'демомагазин на React і TypeScript', en: 'React and TypeScript shop demo', ru: 'демомагазин на React и TypeScript' },
     tech: ['React', 'TypeScript', 'React Router', 'Redux Toolkit', 'Axios', 'JWT'],
     uk: ['Демонстраційний інтернет-магазин із каталогом, реєстрацією та входом через JWT. Інтерфейс на React і TypeScript отримує дані через Axios.', 'Створив каталог на React і TypeScript, підключив реєстрацію та вхід через JWT.'],
     en: ['A demo online store with a product catalog, registration and JWT authentication. The React and TypeScript client fetches data with Axios.', 'I built the catalog in React and TypeScript and integrated registration and JWT sign-in.'],
@@ -254,6 +274,7 @@ export const projects = [
   },
   {
     id: 'rest-api-application', name: 'REST API Application', category: 'personal', screenshot: 'test_task_2025.webp',
+    seoTitle: { uk: 'реєстрація та список користувачів', en: 'user registration and directory', ru: 'регистрация и список пользователей' },
     tech: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'REST API'],
     uk: ['Застосунок із пагінацією й сортуванням записів за датою. Форма перевіряє контактні дані та фото, надсилає POST-запит і оновлює список без перезавантаження.', 'Використав REST API abz.agency для завантаження списку користувачів і реєстрації нових. Реалізував пагінацію, сортування та форму з перевіркою полів і завантаженням фото.'],
     en: ['An application with paginated results sorted by date. The form validates contact details and a photo, submits a POST request and refreshes the list in place.', 'I used the abz.agency REST API to fetch the user list and register new users. I implemented pagination, sorting, form validation and photo uploads.'],
@@ -261,6 +282,7 @@ export const projects = [
   },
   {
     id: 'meals-catalog', name: 'Meals Catalog', category: 'personal', screenshot: 'meals.webp',
+    seoTitle: { uk: 'рецепти з API TheMealDB', en: 'recipe browser with TheMealDB', ru: 'рецепты из API TheMealDB' },
     tech: ['React', 'Context API', 'React Router', 'Materialize', 'TheMealDB'],
     uk: ['Односторінковий каталог страв на основі TheMealDB із переглядом категорій і рецептів.', 'Використав REST API TheMealDB для завантаження категорій страв і рецептів. Налаштував переходи від категорії до рецепта через React Router.'],
     en: ['A single-page recipe catalog powered by TheMealDB, with category browsing and recipe views.', 'I used TheMealDB’s REST API to fetch meal categories and recipes. I set up navigation from categories to individual recipes with React Router.'],
@@ -268,6 +290,7 @@ export const projects = [
   },
   {
     id: 'fortnite-showcase', name: 'Fortnite Showcase', category: 'personal', screenshot: 'vitrina.webp',
+    seoTitle: { uk: 'вітрина товарів на React', en: 'React item shop with RTK Query', ru: 'витрина товаров на React' },
     tech: ['React', 'Redux Toolkit', 'RTK Query', 'Fortnite-API'],
     uk: ['Вітрина ігрових предметів із магазину Fortnite з цінами у V-Bucks і кошиком.', 'Розробив вітрину на React. За допомогою RTK Query налаштував завантаження назв, зображень і цін із Fortnite-API через REST-запит GET /v2/shop.'],
     en: ['A storefront for Fortnite items with prices in V-Bucks and a shopping cart.', 'I built the storefront in React and used RTK Query to fetch item names, images and prices from the Fortnite-API shop endpoint (GET /v2/shop).'],
@@ -275,6 +298,7 @@ export const projects = [
   },
   {
     id: 'movies-catalog', name: 'Movies Catalog', category: 'personal', screenshot: 'movies.webp',
+    seoTitle: { uk: 'пошук фільмів через OMDb API', en: 'movie search with the OMDb API', ru: 'поиск фильмов через OMDb API' },
     tech: ['React', 'React Router', 'Materialize', 'OMDb API'],
     uk: ['Каталог із пошуком фільмів через публічний OMDb API.', 'Створив форму пошуку та картки фільмів із даними OMDb API.'],
     en: ['A movie catalog with title search powered by the public OMDb API.', 'I built the search form and movie cards using data from the OMDb API.'],
@@ -282,6 +306,7 @@ export const projects = [
   },
   {
     id: 'notes-application', name: 'Notes Application', category: 'personal', screenshot: 'notes.webp',
+    seoTitle: { uk: 'нотатки в браузері на React', en: 'React notes with localStorage', ru: 'заметки в браузере на React' },
     tech: ['React', 'Context API', 'localStorage'],
     uk: ['Застосунок для створення та перегляду нотаток, які зберігаються локально в браузері.', 'Реалізував створення нотаток і збереження в localStorage.'],
     en: ['A note-taking app that creates and reads notes stored locally in the browser.', 'I implemented note creation and persistence using localStorage.'],
@@ -289,6 +314,7 @@ export const projects = [
   },
   {
     id: 'mern-posts', name: 'MERN Posts App', category: 'personal', screenshot: 'mern.webp',
+    seoTitle: { uk: 'дописи на React та MongoDB', en: 'post editor with React and MongoDB', ru: 'редактор записей на React и MongoDB' },
     tech: ['React', 'Vite', 'Express', 'MongoDB Atlas', 'Mongoose', 'REST API'],
     uk: ['Повноцінний застосунок для створення, перегляду, редагування та видалення дописів. React-клієнт працює з REST API на Express, а MongoDB з Mongoose зберігає дописи й дати їх створення та оновлення.', 'Реалізував створення, редагування та керування публікаціями на React, Express і MongoDB.'],
     en: ['A full-stack app for creating, viewing, editing and deleting posts. The React client uses an Express REST API, while MongoDB and Mongoose store posts and their creation and update timestamps.', 'I built the ability to create, edit, and manage posts with React, Express, and MongoDB.'],
@@ -296,6 +322,7 @@ export const projects = [
   },
   {
     id: 'react-todo-list', name: 'React TodoList', category: 'personal', screenshot: 'react-todo-list.webp',
+    seoTitle: { uk: 'список завдань із лічильником', en: 'task list with a completion counter', ru: 'список задач со счётчиком' },
     tech: ['React'],
     uk: ['Список завдань із лічильником виконаних справ. Завдання можна видаляти по одному або прибрати всі виконані за раз.', 'Створив форму додавання завдань на React. Реалізував зміну статусу, підрахунок виконаних завдань і очищення списку.'],
     en: ['A task list that tracks how many tasks are complete. Users can remove individual tasks or clear all completed tasks at once.', 'I built the task form in React and added completion toggles, a live counter and controls to clear the list.'],
@@ -303,6 +330,7 @@ export const projects = [
   },
   {
     id: 'react-quiz', name: 'React Quiz', category: 'personal', screenshot: 'react-quiz.webp',
+    seoTitle: { uk: 'тест із веброзробки', en: 'web development quiz', ru: 'тест по веб-разработке' },
     tech: ['React'],
     uk: ['Тест із 17 запитань про JavaScript, React і веброзробку. Після останньої відповіді можна переглянути результат і пройти тест ще раз.', 'Створив тест на React. Реалізував перехід до наступного запитання після вибору відповіді, індикатор прогресу та підрахунок правильних відповідей.'],
     en: ['A 17-question quiz on JavaScript, React and web development. Users can see their score at the end and retake the quiz.', 'I built the quiz in React. Each answer advances the quiz and updates the progress bar. I also added scoring and a restart button.'],

@@ -6,6 +6,8 @@ import { otherWorkPreviews, projects } from './content/projects.mjs';
 import { settings } from './content/settings.mjs';
 
 const output = new URL('./public/', import.meta.url);
+const siteUrl = 'https://vitaliygalata1986.github.io/vg-personal-website/';
+const web = process.argv.includes('--web');
 const locales = { uk: 'UA', en: 'EN', ru: 'RU' };
 const topics = ['project', 'collaboration', 'hiring', 'lessons', 'consultation', 'other'];
 const pages = ['home', 'projects', 'services', 'learn', 'contact'];
@@ -33,6 +35,10 @@ function escape(value) {
 
 function fileFor(language, route) {
   return posix.join(language === 'uk' ? '' : language, route, 'index.html');
+}
+
+function pageUrl(file) {
+  return new URL(posix.dirname(file) + '/', siteUrl).href;
 }
 
 function safeLink(value, protocols) {
@@ -457,7 +463,6 @@ function services(ctx) {
   return `<div class="wrap feature-callout page-feature service-intro">
       ${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}
       <img src="${asset('study_2.webp')}" alt="" width="1672" height="941" fetchpriority="high">
-    </div>
   </div>
   <div class="section">
     <div class="wrap offer-grid">${tr.offers
@@ -714,7 +719,10 @@ function render({ lang, route, page, title, description, content }) {
   const tr = languages[lang];
   const current = fileFor(lang, route);
   const relative = (target) => posix.relative(posix.dirname(current), target);
-  const link = (target, language = lang) => relative(fileFor(language, target));
+  const link = (target, language = lang) => {
+    const file = fileFor(language, target);
+    return web ? (relative(posix.dirname(file)) || '.') + '/' : relative(file);
+  };
   const asset = (target) => relative('assets/' + target);
   const ctx = { lang, tr, link, asset, page };
   const searchable = ['projects', 'learn'].includes(route);
@@ -730,6 +738,9 @@ function render({ lang, route, page, title, description, content }) {
         }>${escape(tr[name])}</a>`,
     )
     .join('');
+  const alternates = Object.keys(locales)
+    .map((code) => `<link rel="alternate" hreflang="${code}" href="${escape(pageUrl(fileFor(code, route)))}">`)
+    .join('\n  ');
   const translations = Object.entries(locales)
     .map(
       ([code, label]) =>
@@ -746,6 +757,8 @@ function render({ lang, route, page, title, description, content }) {
   <meta name="description" content="${escape(description)}">
   ${current === 'index.html' ? '<meta name="google-site-verification" content="bzExzOi6QUW83yI22ySm3zzy53Nx6hJ55JdkxjOCPBw">' : ''}
   <title>${escape(title)} | VG Web Developer</title>
+  <link rel="canonical" href="${escape(pageUrl(current))}">
+  ${alternates}
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
   <link rel="stylesheet" href="${asset('fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('vendor/animate/animate.css')}">
@@ -788,16 +801,17 @@ function render({ lang, route, page, title, description, content }) {
 `;
 }
 
+const urls = [];
 for (const [lang, tr] of Object.entries(languages)) {
   const definitions = [
-    ['home', tr.name, tr.intro, home],
-    ['projects', tr.projects, tr.projectIntro, portfolio],
-    ['services', tr.services, tr.servicesIntro, services],
+    ['home', tr.seoTitles.home, tr.intro, home],
+    ['projects', tr.seoTitles.projects, tr.projectIntro, portfolio],
+    ['services', tr.seoTitles.services, tr.servicesIntro, services],
     ['learn', tr.learnTitle, tr.learnIntro, lessons],
-    ['contact', tr.contact, tr.contactIntro, contact],
+    ['contact', tr.contact + ' — ' + tr.name, tr.contactIntro, contact],
     ...projects.map((project) => [
       'projects',
-      project.name,
+      project.seoTitle?.[lang] ? project.name + ' — ' + project.seoTitle[lang] : project.name,
       project[lang][0],
       (ctx) => projectPage(project, ctx),
       'projects/' + project.id,
@@ -811,6 +825,7 @@ for (const [lang, tr] of Object.entries(languages)) {
     route = routes[page],
   ] of definitions) {
     const target = fileFor(lang, route);
+    urls.push(pageUrl(target));
     await mkdir(new URL(posix.dirname(target) + '/', output), {
       recursive: true,
     });
@@ -820,3 +835,12 @@ for (const [lang, tr] of Object.entries(languages)) {
     );
   }
 }
+
+await writeFile(
+  new URL('sitemap.xml', output),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((url) => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}
+</urlset>
+`,
+);
