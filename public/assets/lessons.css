@@ -44,7 +44,7 @@
   background: var(--surface);
   box-shadow: var(--panel-shadow);
 }
-.course-gallery { position: sticky; top: 18px; padding: clamp(12px, 2vw, 21px); }
+.course-gallery { position: sticky; top: calc(var(--header-height) + 18px); padding: clamp(12px, 2vw, 21px); }
 .course-gallery__slides a { display: block; }
 .course-gallery__slides img {
   width: 100%;

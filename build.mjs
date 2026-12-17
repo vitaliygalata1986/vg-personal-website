@@ -408,7 +408,7 @@ function projectPage(project, ctx) {
       ${pageIntro(project.name, words[0], chips(project.tech))}
     </div>
   </div>
-  <div class="section">
+  <div class="section case-content">
     <div class="wrap case-page">
       ${caseScreenshot(project, ctx)}
       <section class="case-copy">
@@ -735,7 +735,14 @@ function render({ lang, route, page, title, description, content }) {
     <div class="wrap footer-inner">
       <div><strong>VG · ${escape(tr.name)}</strong><span lang="en">Code. Create. Innovate.</span></div>
       ${contactLinks(ctx)}
-      <a class="text-link" href="${link('contact')}">${escape(tr.contact)} ${arrow()}</a>
+      <span class="footer-actions">
+        <button class="back-to-top" type="button" aria-label="${escape(tr.backToTop)}" title="${escape(tr.backToTop)}" hidden>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V4m-7 7 7-7 7 7"/>
+          </svg>
+        </button>
+        <a class="text-link" href="${link('contact')}">${escape(tr.contact)} ${arrow()}</a>
+      </span>
     </div>
   </footer>
 </body>

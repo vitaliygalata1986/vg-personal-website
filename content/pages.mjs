@@ -1,6 +1,7 @@
 export const languages = {
   uk: {
     menu: 'Меню', navigation: 'Основна навігація', locale: 'Мова сайту', skip: 'До основного вмісту',
+    backToTop: 'На початок сторінки',
     name: 'Віталій Галата', home: 'Головна',
     projects: 'Проєкти', services: 'Послуги', learn: 'Навчання', contact: 'Контакти',
     search: {
@@ -14,7 +15,7 @@ export const languages = {
     intro: 'Створюю сайти, інтернет-магазини й вебзастосунки. Інтегрую AI та навчаю веброзробки.',
     hero: {
       title: 'Розробка сайтів та індивідуальне навчання',
-      lead: 'Створюю сайти для бізнесу, інтернет-магазини та вебзастосунки. На заняттях із веброзробки ви працюєте над власним проєктом, а я перевіряю код і пояснюю, як його покращити.',
+      lead: 'Створюю сайти для бізнесу, інтернет-магазини та вебзастосунки.\nНа заняттях із веброзробки ви працюєте над власним проєктом, а я перевіряю код і пояснюю, як його покращити.',
       choose: 'Обрати напрям навчання',
       book: 'Записатися',
       price: amount => `${amount} грн / 60 хв`,
@@ -89,6 +90,7 @@ export const languages = {
   },
   en: {
     menu: 'Menu', navigation: 'Main navigation', locale: 'Site language', skip: 'Skip to content',
+    backToTop: 'Back to top',
     name: 'Vitaliy Galata', home: 'Home',
     projects: 'Projects', services: 'Services', learn: 'Lessons', contact: 'Contact',
     search: {
@@ -102,7 +104,7 @@ export const languages = {
     intro: 'I build websites, online stores, and web apps. I integrate AI and teach web development.',
     hero: {
       title: 'Website development and one-to-one lessons',
-      lead: 'I build business websites, online stores and web apps. In our web development lessons, you work on your own project while I review your code and show you how to improve it.',
+      lead: 'I build business websites, online stores and web apps.\nIn our web development lessons, you work on your own project while I review your code and show you how to improve it.',
       choose: 'Choose a learning track',
       book: 'Ask about lessons',
       price: amount => `UAH ${amount} / 60 min`,
@@ -177,6 +179,7 @@ export const languages = {
   },
   ru: {
     menu: 'Меню', navigation: 'Основная навигация', locale: 'Язык сайта', skip: 'К основному содержанию',
+    backToTop: 'В начало страницы',
     name: 'Виталий Галата', home: 'Главная',
     projects: 'Проекты', services: 'Услуги', learn: 'Обучение', contact: 'Контакты',
     search: {
@@ -190,7 +193,7 @@ export const languages = {
     intro: 'Создаю сайты, интернет-магазины и веб-приложения. Интегрирую AI и обучаю веб-разработке.',
     hero: {
       title: 'Разработка сайтов и индивидуальное обучение',
-      lead: 'Создаю сайты для бизнеса, интернет-магазины и веб-приложения. На занятиях по веб-разработке вы работаете над своим проектом, а я проверяю код и объясняю, как его улучшить.',
+      lead: 'Создаю сайты для бизнеса, интернет-магазины и веб-приложения.\nНа занятиях по веб-разработке вы работаете над своим проектом, а я проверяю код и объясняю, как его улучшить.',
       choose: 'Выбрать направление обучения',
       book: 'Записаться',
       price: amount => `${amount} грн / 60 мин`,

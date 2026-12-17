@@ -1,8 +1,17 @@
 'use strict';
 
+const header = document.querySelector('.site-header');
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.getElementById('primary-nav');
 document.documentElement.dataset.enhanced = '';
+
+// Set the offset before the browser follows a fragment link, then track header resizing.
+function updateHeaderHeight() {
+  document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+}
+
+updateHeaderHeight();
+if ('ResizeObserver' in window) new ResizeObserver(updateHeaderHeight).observe(header);
 
 function closeMenu() {
   menu.setAttribute('aria-expanded', 'false');
@@ -24,6 +33,16 @@ document.addEventListener('keydown', (event) => {
 document.addEventListener('click', (event) => {
   if (event.target !== menu && !navigation.contains(event.target)) closeMenu();
 });
+
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+  backToTop.hidden = false;
+  backToTop.addEventListener('click', () => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('main').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+  });
+}
 
 function setupScrollAnimations() {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
