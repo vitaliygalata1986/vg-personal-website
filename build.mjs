@@ -7,7 +7,7 @@ import { settings } from './content/settings.mjs';
 
 const output = new URL('./public/', import.meta.url);
 const locales = { uk: 'UA', en: 'EN', ru: 'RU' };
-const topics = ['project', 'collaboration', 'hiring', 'lessons', 'other'];
+const topics = ['project', 'collaboration', 'hiring', 'lessons', 'consultation', 'other'];
 const pages = ['home', 'projects', 'services', 'learn', 'contact'];
 const routes = {
   home: '',
@@ -79,6 +79,14 @@ function chips(items) {
   return `<ul class="chips">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`;
 }
 
+function projectTechnologies(items, tr) {
+  if (!items?.length) return '';
+  return `<dl class="project-tech">
+    <dt>${escape(tr.projectTech)}</dt>
+    <dd>${chips(items)}</dd>
+  </dl>`;
+}
+
 function contactLinks({ tr, asset }, detailed = false) {
   const links = (entries) =>
     entries
@@ -143,7 +151,7 @@ function projectCard(project, ctx) {
     <div class="project-card__body">
       <h3><a href="${href}">${escape(project.name)}</a></h3>
       <p>${escape(summary)}</p>
-      ${project.tech ? chips(project.tech) : ''}
+      ${projectTechnologies(project.tech, tr)}
       ${projectLinks(project, tr)}
     </div>
   </article>`;
@@ -197,10 +205,25 @@ function pageIntro(title, description, extra = '') {
 
 function contactCta(ctx, topic = 'project') {
   const { tr, link } = ctx;
-  return button(
-    link('contact') + '?topic=' + topic + '#form',
-    topic === 'lessons' ? tr.study : tr.talk,
-  );
+  const labels = {
+    project: tr.talk,
+    lessons: tr.study,
+    consultation: tr.consultation.action,
+  };
+  return button(link('contact') + '?topic=' + topic + '#form', labels[topic]);
+}
+
+function consultation(ctx) {
+  const { question, title, description, terms } = ctx.tr.consultation;
+  const showTerms = ctx.page === 'services';
+  return `<section class="consultation" aria-labelledby="consultation-title">
+    <div>
+      <h2 id="consultation-title">${escape(showTerms ? title : question)}</h2>
+      <p>${escape(description)}</p>
+      ${showTerms ? `<p>${escape(terms)}</p>` : ''}
+    </div>
+    ${contactCta(ctx, 'consultation')}
+  </section>`;
 }
 
 function timeline(tr) {
@@ -280,13 +303,15 @@ function home(ctx) {
         <p>${escape(tr.biography)}</p><p>${escape(tr.philosophy)}</p>
       </div>
       <div>
-        <h2 class="smaller-title">${escape(tr.journey)}</h2>
+        <h2>${escape(tr.journey)}</h2>
         ${timeline(tr)}
       </div>
     </div>
   </section>
 
   ${stack(tr)}
+
+  <div class="wrap">${consultation(ctx)}</div>
 
   <section class="section">
     <div class="wrap feature-callout">
@@ -405,7 +430,7 @@ function projectPage(project, ctx) {
   return `<div class="section--tinted">
     <div class="wrap case-page">
       <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
-      ${pageIntro(project.name, words[0], chips(project.tech))}
+      ${pageIntro(project.name, words[0], projectTechnologies(project.tech, tr))}
     </div>
   </div>
   <div class="section case-content">
@@ -422,6 +447,13 @@ function projectPage(project, ctx) {
 
 function services(ctx) {
   const { tr, link, asset } = ctx;
+  const icons = [
+    '<path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/>',
+    `<path d="M2 3h2.5l2.7 12a2 2 0 0 0 2 1.5H19M5.5 7H22l-2.3 7H7"/>
+     <circle cx="9" cy="20.5" r="1.5"/><circle cx="18" cy="20.5" r="1.5"/>`,
+    `<path d="M10 6c1 5.5 2.5 7 8 8-5.5 1-7 2.5-8 8-1-5.5-2.5-7-8-8 5.5-1 7-2.5 8-8Z"/>
+     <path d="M18 2q.6 3.4 4 4-3.4.6-4 4-.6-3.4-4-4 3.4-.6 4-4Z"/>`,
+  ];
   return `<div class="wrap feature-callout page-feature service-intro">
       ${pageIntro(tr.services, tr.servicesIntro, contactCta(ctx))}
       <img src="${asset('study_2.webp')}" alt="" width="1672" height="941" fetchpriority="high">
@@ -431,11 +463,16 @@ function services(ctx) {
     <div class="wrap offer-grid">${tr.offers
       .map(
         ([name, description], i) => `<section>
-      <span class="offer-grid__symbol" aria-hidden="true">${['&lt;/&gt;', '◫', '✦'][i]}</span>
+      <svg class="offer-grid__symbol" aria-hidden="true" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        ${icons[i]}
+      </svg>
       <h2>${escape(name)}</h2><p>${escape(description)}</p>
     </section>`,
       )
-      .join('')}</div>
+      .join('')}
+      ${consultation(ctx)}
+    </div>
   </div>
   ${stack(tr, button(link('projects'), tr.work, 'secondary'))}`;
 }
