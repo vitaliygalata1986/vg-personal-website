@@ -744,6 +744,7 @@ function render({ lang, route, page, title, description, content }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2756ed">
   <meta name="description" content="${escape(description)}">
+  ${current === 'index.html' ? '<meta name="google-site-verification" content="bzExzOi6QUW83yI22ySm3zzy53Nx6hJ55JdkxjOCPBw">' : ''}
   <title>${escape(title)} | VG Web Developer</title>
   <link rel="icon" href="${asset('icon.png')}" type="image/png">
   <link rel="stylesheet" href="${asset('fonts/fonts.css')}">
