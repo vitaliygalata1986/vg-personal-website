@@ -88,6 +88,50 @@ function setupScrollAnimations() {
 
 setupScrollAnimations();
 
+const screenshotViewer = document.querySelector('.screenshot-viewer');
+if (screenshotViewer?.showModal) setupScreenshotViewer(screenshotViewer);
+
+function setupScreenshotViewer(viewer) {
+  const canvas = viewer.querySelector('.screenshot-viewer__canvas');
+  const zoom = viewer.querySelector('.screenshot-viewer__zoom');
+  const image = new Image();
+  image.alt = '';
+  zoom.append(image);
+
+  for (const link of document.querySelectorAll('.case-screenshot')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      link.focus({ preventScroll: true });
+      viewer.setAttribute('aria-label', link.dataset.screenshot);
+      image.src = link.href;
+      zoom.setAttribute('aria-pressed', 'false');
+      viewer.showModal();
+      canvas.scrollTo(0, 0);
+    });
+  }
+
+  viewer.querySelector('.screenshot-viewer__close').addEventListener('click', () => viewer.close());
+  canvas.addEventListener('click', (event) => {
+    if (event.target === canvas) viewer.close();
+  });
+  zoom.addEventListener('click', (event) => {
+    const enlarge = zoom.getAttribute('aria-pressed') === 'false';
+    const bounds = image.getBoundingClientRect();
+    zoom.setAttribute('aria-pressed', String(enlarge));
+    if (!enlarge || !event.detail) {
+      canvas.scrollTo(0, 0);
+      return;
+    }
+
+    // Center the selected part of a long screenshot at its original size.
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    canvas.scrollTo(x * image.width - canvas.clientWidth / 2, y * image.height - canvas.clientHeight / 2);
+  });
+}
+
 const projectSlider = document.querySelector('.project-slider');
 if (projectSlider && 'IntersectionObserver' in window) setupProjectSlider(projectSlider);
 

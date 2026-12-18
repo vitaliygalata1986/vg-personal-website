@@ -459,6 +459,9 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
 .case-screenshot {
   position: relative;
   display: block;
+  width: 50%;
+  min-width: min(100%, 36rem);
+  margin-inline: auto;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -477,7 +480,60 @@ html[data-enhanced] .project-slider .project-grid { scrollbar-width: none; }
 .case-screenshot:hover svg, .case-screenshot:focus-visible svg { color: var(--accent); border-color: currentColor; }
 .case-copy { margin-top: var(--case-gap); }
 .case-copy p { margin-top: 16px; }
-.case-copy h3, .case-copy .project-links, .case-copy .case-screenshot, .case-copy h2:not(:first-child) { margin-top: 18px; }
+.case-copy h3, .case-copy .project-links, .case-copy .case-screenshot { margin-top: 18px; }
+
+html:has(.screenshot-viewer[open]) { overflow: hidden; }
+.screenshot-viewer:not([open]) { display: none; }
+.screenshot-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.screenshot-viewer::backdrop { background: rgb(9 13 25 / 95%); }
+.screenshot-viewer__close {
+  position: absolute;
+  z-index: 1;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 2px 12px #0003;
+}
+.screenshot-viewer__close:hover { color: var(--accent-hover); background: var(--accent-tint); }
+.screenshot-viewer__canvas {
+  display: flex;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.screenshot-viewer__zoom {
+  flex: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.screenshot-viewer__zoom img { max-width: 100vw; max-height: 100vh; max-height: 100dvh; }
+.screenshot-viewer__zoom[aria-pressed="true"] { cursor: zoom-out; }
+.screenshot-viewer__zoom[aria-pressed="true"] img { max-width: none; max-height: none; }
+.screenshot-viewer__zoom:focus-visible { outline-offset: -3px; }
+
 .offer-grid > section { padding: clamp(18px, 3vw, 30px); }
 .offer-grid h2 { font-size: clamp(1.3rem, 2.2vw, 1.9rem); }
 .offer-grid p, .consultation p { margin-top: 9px; }

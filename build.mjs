@@ -421,7 +421,7 @@ function portfolio(ctx) {
 
 function caseScreenshot({ name, screenshot }, { asset, tr }) {
   const src = asset('screen/' + screenshot);
-  return `<a class="case-screenshot" href="${src}">
+  return `<a class="case-screenshot" href="${src}" data-screenshot="${escape(name)}">
     <img class="project-preview" src="${src}" alt="${escape(tr.openScreenshot + ' ' + name)}">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6"/>
@@ -432,23 +432,32 @@ function caseScreenshot({ name, screenshot }, { asset, tr }) {
 function projectPage(project, ctx) {
   const { tr, lang, link } = ctx;
   const words = project[lang];
-  const links = projectLinks(project, tr);
   return `<div class="section--tinted">
     <div class="wrap case-page">
       <a class="back-link" href="${link('projects')}">${arrow('←')} ${escape(tr.back)}</a>
-      ${pageIntro(project.name, words[0], projectTechnologies(project.tech, tr))}
+      ${pageIntro(project.name, project.pageIntro?.[lang] ?? words[0], projectTechnologies(project.tech, tr))}
     </div>
   </div>
   <div class="section case-content">
     <div class="wrap case-page">
       ${caseScreenshot(project, ctx)}
       <section class="case-copy">
-        <h2>${escape(tr.result)}</h2><p>${escape(words[1])}</p>
+        <h2>${escape(tr.result)}</h2><p>${escape(words[1]).replaceAll('\n\n', '</p><p>')}</p>
         ${(project.pages ?? []).map((page) => `<h3>${escape(page.name)}</h3>${caseScreenshot(page, ctx)}`).join('')}
-        ${links ? `<h2>${escape(tr.projectLinks)}</h2>${links}` : ''}
+        ${projectLinks(project, tr)}
       </section>
     </div>
-  </div>`;
+  </div>
+  <dialog class="screenshot-viewer">
+    <button class="screenshot-viewer__close" type="button" aria-label="${escape(tr.closeScreenshot)}" autofocus>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M5 5l14 14M19 5 5 19"/>
+      </svg>
+    </button>
+    <div class="screenshot-viewer__canvas">
+      <button class="screenshot-viewer__zoom" type="button" aria-label="${escape(tr.zoomScreenshot)}" aria-pressed="false"></button>
+    </div>
+  </dialog>`;
 }
 
 function services(ctx) {
