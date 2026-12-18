@@ -37,6 +37,7 @@ export const languages = {
     otherWork: 'Інші сайти та приклади верстки', gallery: 'Галерея',
     selected: 'Реалізовані проєкти', since: 'у комерційній веброзробці', count: 'проєктів у портфоліо',
     slider: {
+      of: 'з',
       previous: 'Попередній проєкт', next: 'Наступний проєкт',
       pause: 'Призупинити автопрокрутку', play: 'Увімкнути автопрокрутку',
     },
@@ -141,6 +142,7 @@ export const languages = {
     otherWork: 'More websites and layout samples', gallery: 'Gallery',
     selected: 'Selected projects', since: 'started commercial web development', count: 'projects in my portfolio',
     slider: {
+      of: 'of',
       previous: 'Previous project', next: 'Next project',
       pause: 'Pause automatic scrolling', play: 'Start automatic scrolling',
     },
@@ -245,6 +247,7 @@ export const languages = {
     otherWork: 'Другие сайты и примеры вёрстки', gallery: 'Галерея',
     selected: 'Избранные проекты', since: 'начал коммерческую веб-разработку', count: 'проектов в портфолио',
     slider: {
+      of: 'из',
       previous: 'Предыдущий проект', next: 'Следующий проект',
       pause: 'Приостановить автопрокрутку', play: 'Включить автопрокрутку',
     },

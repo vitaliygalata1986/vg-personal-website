@@ -171,9 +171,9 @@ function projectSlider(ctx) {
   const { tr, link } = ctx;
   const { previous, next, pause, play } = tr.slider;
   const slides = [...projects];
-  for (const [name, href, gallery] of settings.otherWork) {
-    const preview = otherWorkPreviews[name];
-    if (!preview) continue;
+  const otherLinks = new Map(settings.otherWork.map(([name, ...urls]) => [name, urls]));
+  for (const [name, preview] of Object.entries(otherWorkPreviews)) {
+    const [href, gallery] = otherLinks.get(name);
     const links = { website: href };
     if (gallery) links[tr.gallery] = gallery;
     slides.push({
@@ -189,6 +189,7 @@ function projectSlider(ctx) {
         <h2 id="selected-projects">${escape(tr.selected)}</h2>
         <div class="slider-actions">
           <div class="slider-controls" hidden>
+            <span class="slider-count"><strong data-range></strong> ${escape(tr.slider.of)} ${slides.length}</span>
             <button type="button" data-step="-1" aria-label="${escape(previous)}">${arrow('←')}</button>
             <button type="button" data-pause="${escape(pause)}" data-play="${escape(play)}" aria-label="${escape(pause)}"></button>
             <button type="button" data-step="1" aria-label="${escape(next)}">${arrow('→')}</button>

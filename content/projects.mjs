@@ -4,7 +4,7 @@ const themeWork = {
   ru: 'Сверстал страницы и разработал собственную тему WordPress.',
 };
 
-// Additional portfolio links with a verified screenshot, keyed by the name in settings.otherWork.
+// Keep previews in slider order, keyed by the name in settings.otherWork.
 export const otherWorkPreviews = {
   'Ten23 Health': {
     screenshot: 'ten23-health.webp',
@@ -107,6 +107,24 @@ export const otherWorkPreviews = {
     uk: 'Сайт Seven Oaks із календарем подій і блогом.',
     en: 'A website for Seven Oaks with an events calendar and a blog.',
     ru: 'Сайт Seven Oaks с календарём событий и блогом.',
+  },
+  'Vikes Hockey': {
+    screenshot: 'vikeshockey.webp',
+    uk: 'Сайт хокейної команди Університету Вікторії.',
+    en: 'The website of the University of Victoria Vikes hockey team.',
+    ru: 'Сайт хоккейной команды Университета Виктории.',
+  },
+  GDR: {
+    screenshot: 'gdrgroup.webp',
+    uk: 'Сайт GDR Group про ІТ-послуги для бізнесу.',
+    en: 'A corporate website showcasing IT services from GDR Group.',
+    ru: 'Сайт GDR Group об ИТ-услугах для бизнеса.',
+  },
+  'Tako Sushi': {
+    screenshot: 'tako-sushi.mk.webp',
+    uk: 'Сайт доставки суші та ролів із меню й онлайн-замовленням.',
+    en: 'A sushi delivery website with a menu and online ordering.',
+    ru: 'Сайт доставки суши и роллов с меню и онлайн-заказом.',
   },
 };
 

@@ -137,23 +137,45 @@ if (projectSlider && 'IntersectionObserver' in window) setupProjectSlider(projec
 
 function setupProjectSlider(slider) {
   const track = slider.querySelector('.project-grid');
+  const total = track.children.length;
+  if (total < 2) return;
   const controls = slider.querySelector('.slider-controls');
+  const range = controls.querySelector('[data-range]');
   const toggle = controls.querySelector('[data-pause]');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const interval = 4000;
   let paused = motion.matches;
   let visible = false;
   let timer;
+  let stride;
+  let perView;
+
+  function firstVisible() {
+    return Math.max(0, Math.min(total - perView, Math.round(track.scrollLeft / stride)));
+  }
+
+  function updateRange() {
+    const start = firstVisible() + 1;
+    const text = perView === 1 ? String(start) : `${start}–${start + perView - 1}`;
+    if (range.textContent !== text) range.textContent = text;
+  }
+
+  function measure() {
+    const [first, second] = track.children;
+    stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    perView = Math.min(total, Number(getComputedStyle(track).getPropertyValue('--columns')));
+    updateRange();
+  }
 
   function move(step) {
-    const [first, second] = track.children;
-    if (!second) return;
-    const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-    const positions = Math.round((track.scrollWidth - track.clientWidth) / stride) + 1;
-    const current = Math.round(track.scrollLeft / stride);
-    const next = (current + step + positions) % positions;
+    const current = firstVisible();
+    const last = total - perView;
+    const wrap = step > 0 ? current === last : current === 0;
+    // A partial last group shares cards with the previous group.
+    const page = step > 0 ? Math.floor(current / perView) : Math.ceil(current / perView);
+    const next = wrap ? (step > 0 ? 0 : last) : Math.min((page + step) * perView, last);
     // Skip a long animation through the entire portfolio when wrapping at either end.
-    const animate = !motion.matches && Math.abs(next - current) === 1;
+    const animate = !motion.matches && !wrap;
     track.scrollTo({ left: next * stride, behavior: animate ? 'smooth' : 'instant' });
   }
 
@@ -188,6 +210,10 @@ function setupProjectSlider(slider) {
   });
   observer.observe(track);
   controls.hidden = false;
+  measure();
+  track.addEventListener('scroll', updateRange);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(track);
+  else window.addEventListener('resize', measure);
   setPaused(paused);
 }
 

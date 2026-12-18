@@ -78,7 +78,7 @@ export const settings = {
     ['Vikes Hockey', 'https://www.vikeshockey.com/'],
     ['Speaking Rise', 'http://speakingrise.com.ua/'],
     ['Dozvil', 'https://dozvil.ua/'],
-    ['GDR', 'https://gdr.one/'],
+    ['GDR', 'https://www.gdrgroup.com/'],
     ['Tako Sushi', 'http://tako-sushi.mk.ua/'],
     ['Avtorent', 'https://vitaliygalata1986.github.io/avtorent/index.html'],
     ['Bino Landing', 'https://vitaliygalata1986.github.io/bino_landing/index.html'],
